@@ -1,0 +1,78 @@
+# Keeps the repository's binary copies of the icons and the README's
+# screenshots in step: the launcher icons and the .ico files are rendered
+# from the authored SVG (scripts/make_icons.py), and the screenshots from
+# the app's own interface (app/test/screenshots_test.dart). Both are
+# build output, but they are kept in Git so the repository shows what it
+# builds without running anything.
+#
+# Runs on a push to main that touches the mark, the interface, or the
+# tests, and from the "Run workflow" button. The commit it makes is made
+# with the workflow's own token, so it starts no further runs.
+name: Icons
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/assets/logo.svg'
+      - 'scripts/make_icons.py'
+      - 'app/lib/**'
+      - 'app/test/screenshots_test.dart'
+      - 'app/pubspec.yaml'
+      - '.github/workflows/icons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: icons
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Icons
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2
+          python3 -m pip install --quiet --user cairosvg pillow
+          python3 scripts/make_icons.py
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Screenshots
+        continue-on-error: true
+        working-directory: app
+        run: |
+          # The screenshots test reads the icon font from /tmp/flutter, as
+          # the developer's machine has the SDK there.
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          rm -rf /tmp/flutter && ln -s "$sdk" /tmp/flutter
+          v="$(sed -n 's/^version:[[:space:]]*\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' pubspec.yaml)"
+          flutter pub get
+          RYVPN_SCREENSHOTS=1 flutter test test/screenshots_test.dart \
+            --update-goldens --dart-define=APP_VERSION="$v"
+          cp docs/screenshots/*.png ../docs/screenshots/
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/android/app/src/main/res app/windows/runner/resources/app_icon.ico \
+            core/internal/desktop/appicon.ico core/internal/service/web/icon.png docs/screenshots
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git commit -m "Icons: render from the authored SVG and the app's screens"
+          git push

@@ -1,8 +1,12 @@
-# A tag "v<version>" (the version in app/pubspec.yaml) builds the Android
-# APKs and the Windows installer and portable zip, and publishes them as a
-# GitHub release, each file under a stable name so that
-# releases/latest/download/<name> always fetches the newest one.
-# "Run workflow" builds and publishes a release for the current version.
+# The release, in two ways. A tag "v<version>" (the version in
+# app/pubspec.yaml) builds the Android APKs and the Windows installer and
+# portable executable, and publishes them as a GitHub release, each file
+# under a stable name so that releases/latest/download/<name> always
+# fetches the newest one. A push to main that bumps that version does the
+# same for the new version: the tag is made where the push is. "Run
+# workflow" builds and publishes a release for the current version (again,
+# when it is not released yet). An already released version builds
+# nothing: the tag decides, and the version job says whether to run.
 #
 # Secrets for the Android release key:
 #   ANDROID_KEYSTORE_BASE64    the .jks file, base64-encoded
@@ -14,6 +18,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,22 +35,63 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      run: ${{ steps.v.outputs.run }}
     steps:
       - uses: actions/checkout@v7
       - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           v="$(sed -n 's/^version:[[:space:]]*\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)"
           echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$v" ]]; then
             echo "::error::tag $GITHUB_REF_NAME does not match app/pubspec.yaml ($v)"
             exit 1
           fi
+          if [[ "$GITHUB_REF" != refs/tags/* ]] && gh release view "v$v" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "version $v is already released; nothing to build"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
 
-  android:
+  # The launcher icons and the .ico files, rendered from the authored SVG
+  # (scripts/make_icons.py): the binaries are not kept in step by hand.
+  # Windows cannot run cairosvg, so the Ubuntu job renders them for every
+  # build that needs them.
+  icons:
     needs: version
+    if: needs.version.outputs.run == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2
+          python3 -m pip install --quiet --user cairosvg pillow
+          python3 scripts/make_icons.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: icons
+          path: |
+            app/android/app/src/main/res/mipmap-*
+            app/windows/runner/resources/app_icon.ico
+            core/internal/desktop/appicon.ico
+            core/internal/service/web/icon.png
+          if-no-files-found: error
+
+  android:
+    needs: [version, icons]
+    if: needs.version.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: icons
+          path: .
+          merge-multiple: true
       - uses: actions/setup-go@v7
         with:
           go-version-file: core/go.mod
@@ -126,10 +172,16 @@ jobs:
           if-no-files-found: error
 
   windows:
-    needs: version
+    needs: [version, icons]
+    if: needs.version.outputs.run == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: icons
+          path: .
+          merge-multiple: true
       - uses: actions/setup-go@v7
         with:
           go-version-file: core/go.mod
@@ -160,7 +212,10 @@ jobs:
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\core" | Out-Null
           go build -trimpath -ldflags $flags -o "$env:RUNNER_TEMP\core\ryvpn-core.exe" ./cmd/ryvpn-core
           if ($LASTEXITCODE -ne 0) { throw 'the core did not build' }
-          go build -trimpath -ldflags $flags -o "$env:RUNNER_TEMP\core\ryvpn-tun.exe" ./cmd/ryvpn-tun
+          # The gVisor tag carries the TUN's userspace TCP/IP stack, and
+          # windowsgui drops the console window (core/doc/DEVELOPMENT.md);
+          # without the tag every TUN start fails with "unsupported stack".
+          go build -trimpath -tags with_gvisor -ldflags "-H windowsgui $flags" -o "$env:RUNNER_TEMP\core\ryvpn-tun.exe" ./cmd/ryvpn-tun
           if ($LASTEXITCODE -ne 0) { throw 'the tunnel service did not build' }
       - name: Wintun
         run: |
@@ -211,7 +266,7 @@ jobs:
 
   release:
     needs: [version, android, windows]
-    if: startsWith(github.ref, 'refs/tags/v') && !failure() && !cancelled()
+    if: needs.version.outputs.run == 'true' && !failure() && !cancelled()
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -224,11 +279,11 @@ jobs:
         working-directory: release
         run: |
           sha256sum * > SHA256SUMS.txt
-          printf '# RyVPN version: %s\n' "${GITHUB_REF_NAME#v}" >> SHA256SUMS.txt
+          printf '# RyVPN version: %s\n' '${{ needs.version.outputs.version }}' >> SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Release notes
         run: |
-          v="${GITHUB_REF_NAME#v}"
+          v="${{ needs.version.outputs.version }}"
           cat > notes.md <<EOF
           # RyVPN $v
 
@@ -289,7 +344,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         working-directory: release
         run: |
-          gh release create "$GITHUB_REF_NAME" * \
+          gh release create "${{ needs.version.outputs.tag }}" * \
             --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "RyVPN ${{ needs.version.outputs.version }}" \
             --notes-file ../notes.md
