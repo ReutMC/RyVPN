@@ -17,7 +17,7 @@
 #define AppName "RyVPN"
 #define AppExe "ryvpn.exe"
 #define AppDir "RyVPN"
-#define AppId "{63C36197-EC6C-4EE7-8EB1-D3B5FC3D306F}"
+#define AppId "{{63C36197-EC6C-4EE7-8EB1-D3B5FC3D306F}"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
