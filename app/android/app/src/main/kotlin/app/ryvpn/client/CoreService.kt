@@ -407,7 +407,7 @@ class CoreService : VpnService() {
             try {
                 val power = context.getSystemService(PowerManager::class.java)
                 val battery = if (power?.isIgnoringBatteryOptimizations(context.packageName) == true) "unrestricted" else "optimized"
-                CrashReport.note("settings mode=${connectionMode(context)} battery=$battery")
+                CrashReport.note("settings mode=vpn battery=$battery")
             } catch (_: Throwable) {
             }
         }
