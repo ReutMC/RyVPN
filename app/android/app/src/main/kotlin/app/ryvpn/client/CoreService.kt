@@ -43,9 +43,6 @@ class CoreService : VpnService() {
     /** The country the notification shows; "" for "Connecting…", NO_NETWORK for none. */
     private var shownCountry: String? = null
 
-    /** The local proxy the notification names (proxy mode); "" for none. */
-    private var shownProxy = ""
-
     /** The speed the notification shows (the user's choice); "" for none. */
     private var shownSpeed = ""
 
@@ -91,11 +88,9 @@ class CoreService : VpnService() {
             }
             connected = on && code.length == 2
             // Proxy mode names the address apps connect to; the VPN needs none.
-            val proxy = ""
             val speed = if (showSpeed(this@CoreService) && !offline && mobile.Mobile.running()) speedText(mobile.Mobile.speed()) else ""
-            if (code != shownCountry || proxy != shownProxy || speed != shownSpeed) {
+            if (code != shownCountry || speed != shownSpeed) {
                 shownCountry = code
-                shownProxy = proxy
                 shownSpeed = speed
                 getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(code))
             }
@@ -340,7 +335,6 @@ class CoreService : VpnService() {
             )
         }
         shownCountry = ""
-        shownProxy = ""
         shownSpeed = ""
         val notification = notification("")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -361,11 +355,8 @@ class CoreService : VpnService() {
             code.length == 2 -> "${flag(code)}  ${Locale.Builder().setRegion(code).build().displayCountry}"
             else -> getString(R.string.notification_connecting)
         }
-        // The speed beside the place, on the line shown when collapsed; the
-        // proxy address (proxy mode) also while connecting, so the user sees
-        // it is the proxy, not the VPN.
-        val first = if (shownSpeed.isEmpty()) state else "$state  ·  $shownSpeed"
-        val text = if (shownProxy.isEmpty()) first else "$first\n${getString(R.string.notification_proxy, shownProxy)}"
+        // The speed beside the place, on the line shown when collapsed.
+        val text = if (shownSpeed.isEmpty()) state else "$state  ·  $shownSpeed"
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE,
@@ -406,6 +397,20 @@ class CoreService : VpnService() {
         private const val NO_NETWORK = "-"
 
         private const val SHOW_SPEED = "show_speed"
+
+        private fun prefs(context: Context) =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        /** The phone's own settings for the log: the mode and whether
+         * Android may stop the app to save battery. */
+        fun noteSettings(context: Context) {
+            try {
+                val power = context.getSystemService(PowerManager::class.java)
+                val battery = if (power?.isIgnoringBatteryOptimizations(context.packageName) == true) "unrestricted" else "optimized"
+                CrashReport.note("settings mode=${connectionMode(context)} battery=$battery")
+            } catch (_: Throwable) {
+            }
+        }
 
         /** Whether the notification shows the speed (off unless chosen). */
         fun showSpeed(context: Context) = prefs(context).getBoolean(SHOW_SPEED, false)
