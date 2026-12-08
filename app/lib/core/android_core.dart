@@ -60,6 +60,16 @@ class AndroidCore {
   static Future<String> abi() async =>
       await _channel.invokeMethod<String>('abi') ?? '';
 
+  /// Sends this app's WebViews through the proxy at [address]
+  /// ("127.0.0.1:port"), or straight out again when it is null. Reports
+  /// false when this phone's WebView cannot take a proxy; the views then
+  /// connect by themselves.
+  static Future<bool> setWebViewProxy(String? address) async =>
+      await _channel.invokeMethod<bool>('setWebViewProxy', {
+        'address': address,
+      }) ??
+      false;
+
   /// Opens [url] in the app that handles it.
   static Future<bool> openUrl(String url) async =>
       await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;

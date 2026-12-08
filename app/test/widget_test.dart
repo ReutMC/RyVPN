@@ -5,6 +5,7 @@ import 'package:ryvpn/app_settings.dart';
 import 'package:ryvpn/core/core_api.dart';
 import 'package:ryvpn/core/core_controller.dart';
 import 'package:ryvpn/ui/connect_button.dart';
+import 'package:ryvpn/ui/login_page.dart';
 import 'package:ryvpn/ui/mark.dart';
 
 CoreController _unreachableCore() => CoreController(
@@ -12,7 +13,7 @@ CoreController _unreachableCore() => CoreController(
 )..start();
 
 void main() {
-  testWidgets('the login screen shows while no account is ready', (
+  testWidgets('the login screen shows only the browser sign-in', (
     tester,
   ) async {
     final core = _unreachableCore();
@@ -20,9 +21,18 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('RyVPN'), findsWidgets);
+    expect(find.byType(LoginPage), findsOneWidget);
     expect(find.byType(ConnectButton), findsNothing);
-    expect(find.byType(TextField), findsNWidgets(2));
+    // No form: the only way in is the browser page.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Sign in with Firefox Account'), findsOneWidget);
+    expect(find.byType(BoltTile), findsOneWidget);
+    expect(find.textContaining('ReutMC'), findsOneWidget);
+    // The core is starting: the button waits for it.
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).enabled,
+      isFalse,
+    );
 
     core.stopPolling();
     core.dispose();
@@ -34,15 +44,12 @@ void main() {
     final core = _unreachableCore();
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                ConnectButton(state: ConnectState.idle, onPressed: null),
-                BoltTile(size: 48),
-              ],
-            ),
+        home: const Scaffold(
+          body: Column(
+            children: [
+              ConnectButton(state: ConnectState.idle, onPressed: null),
+              BoltTile(size: 48),
+            ],
           ),
         ),
       ),
@@ -61,9 +68,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Center(
-              child: ConnectButton(state: state, onPressed: () {}),
-            ),
+            body: Center(child: ConnectButton(state: state, onPressed: () {})),
           ),
         ),
       );

@@ -16,133 +16,35 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tagline => 'یک VPN کوچک برای حساب فایرفاکس شما';
 
   @override
+  String get madeBy => 'ساختهٔ ReutMC · github.com/ReutMC';
+
+  @override
   String get signInIntro => 'برای اتصال، با حساب فایرفاکس خود وارد شوید.';
 
   @override
-  String get email => 'ایمیل';
+  String get signInBrowser => 'ورود با حساب فایرفاکس';
 
   @override
-  String get password => 'گذرواژه';
+  String get signInHowHint =>
+      'صفحه داخل خود RyVPN باز می‌شود؛ ورود با گوگل و اپل هم کار می‌کند.';
 
   @override
-  String get showPassword => 'نمایش گذرواژه';
-
-  @override
-  String get hidePassword => 'پنهان کردن گذرواژه';
-
-  @override
-  String get emailInvalid => 'یک نشانی ایمیل معتبر وارد کنید';
-
-  @override
-  String get passwordEmpty => 'گذرواژه خود را وارد کنید';
-
-  @override
-  String get signIn => 'ورود';
-
-  @override
-  String get signingIn => 'در حال ورود…';
-
-  @override
-  String get cancel => 'لغو';
-
-  @override
-  String get close => 'بستن';
-
-  @override
-  String get tryAgain => 'تلاش دوباره';
-
-  @override
-  String get done => 'انجام شد';
-
-  @override
-  String get continueLabel => 'ادامه';
-
-  @override
-  String get codeLabel => 'کد';
-
-  @override
-  String get captchaLabel => 'متن داخل تصویر';
-
-  @override
-  String stepEmailCode(String email) {
-    return 'یک کد به $email ایمیل شد. آن را وارد کنید.';
-  }
-
-  @override
-  String get stepTotp => 'کد برنامه احراز هویت خود را وارد کنید.';
-
-  @override
-  String stepUnblockCode(String email) {
-    return 'موزیلا به یک کد رفع انسداد برای $email نیاز دارد. ایمیل خود را بررسی کنید.';
-  }
-
-  @override
-  String get stepCaptcha =>
-      'برای اینکه ثابت کنید ربات نیستید، متن داخل تصویر را وارد کنید.';
-
-  @override
-  String stepEmailLink(String email) {
-    return 'پیوندی را که موزیلا به $email ایمیل کرده در همین مرورگر باز کنید.';
-  }
+  String get browserSignInBroken => 'صفحهٔ ورود باز نشد';
 
   @override
   String get signInFailed => 'ورود ناموفق بود';
 
   @override
-  String get signInCancelled => 'ورود لغو شد';
-
-  @override
-  String get accountReady => 'حساب آماده است';
-
-  @override
-  String get accountReadyHint => 'اکنون می‌توانید متصل شوید.';
-
-  @override
-  String get signInNoAccount => 'هیچ حساب فایرفاکسی با این ایمیل وجود ندارد.';
-
-  @override
-  String get signInNoAccountHint => 'یک حساب بسازید و سپس اینجا وارد شوید.';
-
-  @override
-  String get signInWrongPassword => 'گذرواژه نادرست است.';
-
-  @override
-  String get signInNoPassword =>
-      'این حساب گذرواژه ندارد. در سایت موزیلا یکی تنظیم کنید.';
-
-  @override
-  String get signInTooManyAttempts =>
-      'تلاش‌های زیادی انجام شد. بعداً دوباره امتحان کنید.';
-
-  @override
-  String get signInUnblockRejected => 'آن کد رفع انسداد پذیرفته نشد.';
-
-  @override
-  String get signInWrongCode => 'آن کد نادرست است.';
-
-  @override
-  String get signInWrongTotp => 'آن کد احراز هویت نادرست است.';
-
-  @override
-  String get signInTooManyCodes => 'کدهای زیاد. بعداً دوباره امتحان کنید.';
-
-  @override
   String get signInTimedOut => 'ورود بیش از حد طول کشید. دوباره امتحان کنید.';
 
   @override
-  String get signInNetwork => 'اتصالی به موزیلا نیست. شبکه خود را بررسی کنید.';
+  String get signInCancelled => 'ورود لغو شد';
 
   @override
-  String get signInDns => 'نشانی موزیلا پیدا نشد.';
+  String get tryAgain => 'تلاش دوباره';
 
   @override
-  String get createAccountButton => 'ساخت حساب';
-
-  @override
-  String get setPasswordButton => 'تنظیم گذرواژه';
-
-  @override
-  String get captchaBroken => 'تصویر نمایش داده نشد.';
+  String get cancel => 'لغو';
 
   @override
   String get statusConnected => 'متصل';
@@ -184,11 +86,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get latencyUnknown => '—';
-
-  @override
-  String signedInAs(String email) {
-    return 'واردشده به‌عنوان $email';
-  }
 
   @override
   String get signOut => 'خروج از حساب';
@@ -278,10 +175,29 @@ class AppLocalizationsFa extends AppLocalizations {
   String get coreStarting => 'در حال شروع…';
 
   @override
-  String get coreMissing => 'موتور VPN پیدا نشد. برنامه را دوباره نصب کنید.';
+  String get startingCore => 'موتور VPN شروع می‌شود…';
 
   @override
-  String get coreLost => 'موتور VPN متوقف شد. برنامه را دوباره اجرا کنید.';
+  String get errNotAnswering =>
+      'موتور VPN پاسخ نمی‌دهد. برنامه را دوباره اجرا کنید.';
+
+  @override
+  String get errRefused => 'برنامهٔ دیگری در نشانی موتور VPN پاسخ می‌دهد.';
+
+  @override
+  String errPortInUse(String port) {
+    return 'پورت $port را برنامهٔ دیگری گرفته است.';
+  }
+
+  @override
+  String errNoCore(String path) {
+    return 'موتور VPN پیدا نشد: $path';
+  }
+
+  @override
+  String errCoreExited(String detail) {
+    return 'موتور VPN متوقف شد: $detail';
+  }
 
   @override
   String get tunInstallPrompt =>

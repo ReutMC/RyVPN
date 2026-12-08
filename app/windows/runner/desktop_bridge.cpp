@@ -435,10 +435,8 @@ std::optional<LRESULT> DesktopBridge::HandleMessage(UINT message,
       UpdateIcon();
     }
   }
-  if (message == WM_CLOSE && !allow_close_) {
-    channel_->InvokeMethod("closeRequested", nullptr);
-    return 0;
-  }
+  // WM_CLOSE goes to the window itself: RyVPN has no tray to hide in, so
+  // the close button closes the app (and with it the core and the tunnel).
   if (message == kTrayMessage) {
     switch (LOWORD(lparam)) {
       case WM_LBUTTONUP:

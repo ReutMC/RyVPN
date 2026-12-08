@@ -71,6 +71,15 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ),
           ),
+          const SizedBox(height: 2),
+          Center(
+            child: Text(
+              l.madeBy,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: RyColors.muted(Theme.of(context).brightness),
+              ),
+            ),
+          ),
           const SizedBox(height: 28),
           _Block(title: l.disclaimerTitle, body: l.disclaimerBody),
           _Block(title: l.portLimitTitle, body: l.portLimitBody),

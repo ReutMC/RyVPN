@@ -52,14 +52,14 @@ void main() {
       );
     });
 
-    test('the Windows installer or the portable zip', () {
+    test('the Windows installer or the portable executable', () {
       expect(
         assetName(os: 'windows', installed: true),
         'RyVPN-Windows-Setup-x64.exe',
       );
       expect(
         assetName(os: 'windows', installed: false),
-        'RyVPN-Windows-x64.zip',
+        'RyVPN-Windows-Portable-x64.exe',
       );
     });
 

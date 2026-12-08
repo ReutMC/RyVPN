@@ -8,13 +8,19 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
+import androidx.webkit.WebViewFeature
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.Result
+import java.util.concurrent.Executor
 
 /**
  * The Flutter UI. Channel "app/android": dataDir, startCore (with the proxy
@@ -22,6 +28,9 @@ import io.flutter.plugin.common.MethodChannel.Result
  * through its HTTP API on loopback, as on the desktop.
  */
 class MainActivity : FlutterActivity() {
+    /** Runs the WebView's proxy callbacks on the UI thread. */
+    private val main = Handler(Looper.getMainLooper())
+
     /** Waits for the user's answer to the VPN permission. */
     private var pendingOn: Result? = null
 
@@ -91,6 +100,29 @@ class MainActivity : FlutterActivity() {
                 "isRunning" -> result.success(mobile.Mobile.running())
                 // The phone's main processor type (arm64-v8a, armeabi-v7a, ...).
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
+                // The browser sign-in's WebView goes through the core's
+                // sign-in proxy (an address), or straight out again (null).
+                // The override covers every WebView of this app, and takes
+                // effect once the callback runs.
+                "setWebViewProxy" -> {
+                    if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val address = call.argument<String>("address")
+                    val proxies = ProxyController.getInstance()
+                    val done = Runnable { result.success(true) }
+                    val onMain = Executor { main.post(it) }
+                    if (address.isNullOrEmpty()) {
+                        proxies.clearProxyOverride(onMain, done)
+                    } else {
+                        proxies.setProxyOverride(
+                            ProxyConfig.Builder().addProxyRule(address).build(),
+                            onMain,
+                            done,
+                        )
+                    }
+                }
                 "openUrl" -> {
                     val url = call.argument<String>("url") ?: ""
                     val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))

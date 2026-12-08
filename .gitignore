@@ -9,10 +9,11 @@
 *.msix
 /core/cmd/ryvpn-core/ryvpn-core
 /core/ryvpn-core*
-# The Windows resources (icon, version) of the core and the TUN service,
-# made by the build: go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
+# The Windows resources (icon, version) of the executables, made by the
+# build: go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun ./cmd/ryvpn-portable
 /core/cmd/ryvpn-core/rsrc_windows_*.syso
 /core/cmd/ryvpn-tun/rsrc_windows_*.syso
+/core/cmd/ryvpn-portable/rsrc_windows_*.syso
 /core/cmd/ryvpn-tun/ryvpn-tun
 # Update signing keys (tools/sign) never go into the repository.
 *.signing-key

@@ -16,132 +16,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'A tiny VPN for your Firefox Account';
 
   @override
+  String get madeBy => 'Made by ReutMC · github.com/ReutMC';
+
+  @override
   String get signInIntro => 'Sign in with your Firefox Account to connect.';
 
   @override
-  String get email => 'Email';
+  String get signInBrowser => 'Sign in with Firefox Account';
 
   @override
-  String get password => 'Password';
+  String get signInHowHint =>
+      'The page opens inside RyVPN. Google and Apple sign-in work too.';
 
   @override
-  String get showPassword => 'Show password';
-
-  @override
-  String get hidePassword => 'Hide password';
-
-  @override
-  String get emailInvalid => 'Enter a valid email address';
-
-  @override
-  String get passwordEmpty => 'Enter your password';
-
-  @override
-  String get signIn => 'Sign in';
-
-  @override
-  String get signingIn => 'Signing in…';
-
-  @override
-  String get cancel => 'Cancel';
-
-  @override
-  String get close => 'Close';
-
-  @override
-  String get tryAgain => 'Try again';
-
-  @override
-  String get done => 'Done';
-
-  @override
-  String get continueLabel => 'Continue';
-
-  @override
-  String get codeLabel => 'Code';
-
-  @override
-  String get captchaLabel => 'The text in the picture';
-
-  @override
-  String stepEmailCode(String email) {
-    return 'A code was emailed to $email. Enter it.';
-  }
-
-  @override
-  String get stepTotp => 'Enter the code from your authenticator app.';
-
-  @override
-  String stepUnblockCode(String email) {
-    return 'Mozilla needs an unblock code for $email. Check your email.';
-  }
-
-  @override
-  String get stepCaptcha =>
-      'Enter the text in the picture to prove you are not a robot.';
-
-  @override
-  String stepEmailLink(String email) {
-    return 'Open the link Mozilla emailed to $email.';
-  }
+  String get browserSignInBroken => 'The sign-in page could not open';
 
   @override
   String get signInFailed => 'Sign-in failed';
 
   @override
-  String get signInCancelled => 'Sign-in cancelled';
-
-  @override
-  String get accountReady => 'Account ready';
-
-  @override
-  String get accountReadyHint => 'You can connect now.';
-
-  @override
-  String get signInNoAccount => 'No Firefox Account has this email.';
-
-  @override
-  String get signInNoAccountHint => 'Create one, then sign in here.';
-
-  @override
-  String get signInWrongPassword => 'Wrong password.';
-
-  @override
-  String get signInNoPassword =>
-      'This account has no password. Set one on Mozilla\'s site.';
-
-  @override
-  String get signInTooManyAttempts => 'Too many attempts. Try again later.';
-
-  @override
-  String get signInUnblockRejected => 'That unblock code was rejected.';
-
-  @override
-  String get signInWrongCode => 'That code is wrong.';
-
-  @override
-  String get signInWrongTotp => 'That authenticator code is wrong.';
-
-  @override
-  String get signInTooManyCodes => 'Too many codes. Try again later.';
-
-  @override
   String get signInTimedOut => 'The sign-in took too long. Try again.';
 
   @override
-  String get signInNetwork => 'No connection to Mozilla. Check your network.';
+  String get signInCancelled => 'Sign-in cancelled';
 
   @override
-  String get signInDns => 'Mozilla\'s address could not be resolved.';
+  String get tryAgain => 'Try again';
 
   @override
-  String get createAccountButton => 'Create an account';
-
-  @override
-  String get setPasswordButton => 'Set a password';
-
-  @override
-  String get captchaBroken => 'The picture could not be shown.';
+  String get cancel => 'Cancel';
 
   @override
   String get statusConnected => 'Connected';
@@ -183,11 +86,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get latencyUnknown => '—';
-
-  @override
-  String signedInAs(String email) {
-    return 'Signed in as $email';
-  }
 
   @override
   String get signOut => 'Sign out';
@@ -277,10 +175,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coreStarting => 'Starting…';
 
   @override
-  String get coreMissing => 'The VPN engine is missing. Reinstall the app.';
+  String get startingCore => 'The VPN engine is starting…';
 
   @override
-  String get coreLost => 'The VPN engine stopped. Restart the app.';
+  String get errNotAnswering =>
+      'The VPN engine is not answering. Restart the app.';
+
+  @override
+  String get errRefused =>
+      'Another program is answering at the VPN engine\'s address.';
+
+  @override
+  String errPortInUse(String port) {
+    return 'The port $port is taken by another program.';
+  }
+
+  @override
+  String errNoCore(String path) {
+    return 'The VPN engine is missing: $path';
+  }
+
+  @override
+  String errCoreExited(String detail) {
+    return 'The VPN engine stopped: $detail';
+  }
 
   @override
   String get tunInstallPrompt =>

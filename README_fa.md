@@ -10,7 +10,7 @@
 
 RyVPN یک کلاینت بسیار کوچک برای Firefox VPN موزیلا است، برای **اندروید** و **ویندوز**. با حساب فایرفاکس خود وارد می‌شوید، یک کشور انتخاب می‌کنید و «اتصال» را می‌زنید؛ پس از آن تمام ترافیک دستگاه از تونل VPN عبور می‌کند.
 
-این برنامه بر پایه کلاینت متن‌باز [Arman VPN](https://github.com/armanlife/arman-vpn-client) ساخته شده است، با هسته Go و رابط Flutter آن، و فقط چیزهایی را نگه می‌دارد که این برنامه لازم دارد: ورود، انتخاب کشور، تونل کامل، پوسته، زبان و بررسی به‌روزرسانی در انتشارهای همین مخزن.
+این برنامه را [ReutMC](https://github.com/ReutMC) ساخته است و بر پایه کلاینت متن‌باز [Arman VPN](https://github.com/armanlife/arman-vpn-client) است، با هسته Go و رابط Flutter آن، و فقط چیزهایی را نگه می‌دارد که این برنامه لازم دارد: ورود، انتخاب کشور، تونل کامل، پوسته، زبان و بررسی به‌روزرسانی در انتشارهای همین مخزن.
 
 ## هشدار
 
@@ -21,7 +21,7 @@ RyVPN یک کلاینت بسیار کوچک برای Firefox VPN موزیلا ا
 ## امکانات
 
 - **یک صفحه.** وضعیت، کشور، دکمه اتصال و یک زمان‌سنج. هیچ چیز دیگر.
-- **ورود با حساب فایرفاکس.** برنامه ایمیل و گذرواژه را می‌خواهد (و اگر موزیلا بخواهد، یک کد یا کپچا). تا وقتی وارد نشده‌اید، اتصال در دسترس نیست.
+- **ورود با حساب فایرفاکس.** صفحهٔ ورود داخل خود برنامه باز می‌شود، همان‌طور که موزیلا آن را ساخته است: گذرواژهٔ حساب فایرفاکس، ورود با گوگل یا اپل، تأیید ایمیل و کپچا همه در همان صفحه انجام می‌شوند و RyVPN فقط نشست ورود را می‌خواند — گذرواژه هرگز به دست برنامه نمی‌رسد. تا وقتی وارد نشده‌اید، اتصال در دسترس نیست.
 - **تونل کامل.** در اندروید، VPN همه ترافیک IPv4 و IPv6 را می‌برد. در ویندوز یک آداپتور Wintun با مسیرهای خودکار همه‌چیز را حمل می‌کند. DNS داخل تونل و با DNS-over-HTTPS پاسخ داده می‌شود.
 - **انتخاب کشور.** «خودکار (بهترین)» یا کشوری از فهرست سرورهای موزیلا، با پرچم و تأخیر آن، و یک فیلد جستجو.
 - **دو زبان، دو پوسته.** انگلیسی و فارسی (کاملاً راست‌به‌چپ)، با پوسته روشن و تیره.
@@ -46,14 +46,14 @@ RyVPN یک کلاینت بسیار کوچک برای Firefox VPN موزیلا ا
 | اندروید، گوشی‌های قدیمی‌تر (ARMv7) | [RyVPN-Android-armeabi-v7a.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-armeabi-v7a.apk) |
 | اندروید، x86_64 | [RyVPN-Android-x86_64.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-x86_64.apk) |
 | نصب‌کننده ویندوز (x64) | [RyVPN-Windows-Setup-x64.exe](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-Setup-x64.exe) |
-| ویندوز بدون نصب (x64) | [RyVPN-Windows-x64.zip](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-x64.zip) |
+| ویندوز بدون نصب (x64) | [RyVPN-Windows-Portable-x64.exe](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-Portable-x64.exe) |
 
 تازه‌ترین نسخه در [صفحه انتشارها](https://github.com/ReutMC/RyVPN/releases/latest) است؛ فایل `SHA256SUMS.txt` همان نسخه کد تأیید هر فایل را دارد.
 
 **کدام فایل را دانلود کنم؟**
 
 - **اندروید:** اگر مطمئن نیستید، **Universal** را بگیرید؛ روی هر گوشی نصب می‌شود. **ARM64** برای بیشتر گوشی‌های امروزی است و کوچک‌تر است. **ARMv7** برای گوشی‌های قدیمی‌تر است. **x86_64** برای شبیه‌سازها و چند تعدادی تبلت.
-- **ویندوز:** **Setup** یک نصب‌کننده معمولی است. **Portable** نصب نمی‌خواهد و از هر پوشه‌ای که بتوانید در آن بنویسید اجرا می‌شود.
+- **ویندوز:** **Setup** یک نصب‌کننده معمولی است. **Portable** یک فایل اجرایی تنهاست که نصب نمی‌خواهد: خودش را در `%LOCALAPPDATA%\RyVPN` باز می‌کند و از آنجا اجرا می‌شود؛ حساب و تنظیمات شما با عوض شدن نسخه هم سر جایشان می‌مانند.
 
 ## روش استفاده
 
@@ -98,6 +98,14 @@ go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
 mkdir -p ../app/build/windows/x64/runner/Release/core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-core.exe ./cmd/ryvpn-core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-tun.exe ./cmd/ryvpn-tun
+
+# فایل اجرایی تنها و بدون نصب، از همان پوشهٔ برنامه.
+cd ..
+powershell Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath app.zip
+cp app.zip core/cmd/ryvpn-portable/app.zip
+cd core
+go generate ./cmd/ryvpn-portable
+go build -trimpath -ldflags "-X main.version=1.0.0" -o ../RyVPN-Portable.exe ./cmd/ryvpn-portable
 ```
 
 گردش‌کار انتشار در [`.github/workflows/release.yml`](.github/workflows/release.yml) همه این کارها را انجام می‌دهد، APKها را امضا می‌کند و آن‌ها را منتشر می‌کند.
@@ -108,7 +116,7 @@ RyVPN نرم‌افزار آزاد تحت **GNU General Public License، نسخ�
 
 ## سپاس
 
-RyVPN انشعابی از [Arman VPN](https://github.com/armanlife/arman-vpn-client) ساخته توسعه‌دهنده خودش است؛ برای هسته، تونل و فرایند ورود سپاسگزاریم. این برنامه بر کار این پروژه‌های متن‌باز بنا شده است:
+RyVPN را [ReutMC](https://github.com/ReutMC) ساخته است. RyVPN انشعابی از [Arman VPN](https://github.com/armanlife/arman-vpn-client) ساخته توسعه‌دهنده خودش است؛ برای هسته، تونل و فرایند ورود سپاسگزاریم. این برنامه بر کار این پروژه‌های متن‌باز بنا شده است:
 
 - [Flutter](https://flutter.dev)
 - [Go](https://go.dev)

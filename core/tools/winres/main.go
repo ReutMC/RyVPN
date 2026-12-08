@@ -32,6 +32,8 @@ var programs = map[string]program{
 	// The administrator prompt shows this description when the app
 	// installs the service.
 	"tun": {"RyVPN TUN", "ryvpn-tun"},
+	// The single-file portable build.
+	"portable": {"RyVPN Portable", "ryvpn-portable"},
 }
 
 func main() {
@@ -72,8 +74,8 @@ func run(p program) error {
 		winversion.OriginalFilename: p.name + ".exe",
 		winversion.InternalName:     p.name,
 		// The publisher, as in the installer (AppPublisher) and the app.
-		winversion.CompanyName:    "RyVPN",
-		winversion.LegalCopyright: "Copyright (c) 2026 RyVPN",
+		winversion.CompanyName:    "ReutMC",
+		winversion.LegalCopyright: "Copyright (c) 2026 ReutMC",
 	} {
 		if err := vi.Set(winversion.LangDefault, key, value); err != nil {
 			return err

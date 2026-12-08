@@ -18,7 +18,7 @@ const releaseAssets = {
   'android-armeabi-v7a': 'RyVPN-Android-armeabi-v7a.apk',
   'android-x86_64': 'RyVPN-Android-x86_64.apk',
   'windows-setup': 'RyVPN-Windows-Setup-x64.exe',
-  'windows-zip': 'RyVPN-Windows-x64.zip',
+  'windows-portable': 'RyVPN-Windows-Portable-x64.exe',
 };
 
 /// The file of the newest release for this copy of the app: on a phone the
@@ -33,7 +33,7 @@ String assetName({
     return releaseAssets['android-${abis.contains(abi) ? abi : 'universal'}']!;
   }
   if (os == 'windows') {
-    return releaseAssets[installed ? 'windows-setup' : 'windows-zip']!;
+    return releaseAssets[installed ? 'windows-setup' : 'windows-portable']!;
   }
   return '';
 }

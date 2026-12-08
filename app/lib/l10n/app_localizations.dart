@@ -110,131 +110,35 @@ abstract class AppLocalizations {
   /// **'A tiny VPN for your Firefox Account'**
   String get tagline;
 
+  /// No description provided for @madeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by ReutMC · github.com/ReutMC'**
+  String get madeBy;
+
   /// No description provided for @signInIntro.
   ///
   /// In en, this message translates to:
   /// **'Sign in with your Firefox Account to connect.'**
   String get signInIntro;
 
-  /// No description provided for @email.
+  /// No description provided for @signInBrowser.
   ///
   /// In en, this message translates to:
-  /// **'Email'**
-  String get email;
+  /// **'Sign in with Firefox Account'**
+  String get signInBrowser;
 
-  /// No description provided for @password.
+  /// No description provided for @signInHowHint.
   ///
   /// In en, this message translates to:
-  /// **'Password'**
-  String get password;
+  /// **'The page opens inside RyVPN. Google and Apple sign-in work too.'**
+  String get signInHowHint;
 
-  /// No description provided for @showPassword.
+  /// No description provided for @browserSignInBroken.
   ///
   /// In en, this message translates to:
-  /// **'Show password'**
-  String get showPassword;
-
-  /// No description provided for @hidePassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide password'**
-  String get hidePassword;
-
-  /// No description provided for @emailInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid email address'**
-  String get emailInvalid;
-
-  /// No description provided for @passwordEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your password'**
-  String get passwordEmpty;
-
-  /// No description provided for @signIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signIn;
-
-  /// No description provided for @signingIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing in…'**
-  String get signingIn;
-
-  /// No description provided for @cancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
-
-  /// No description provided for @close.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get close;
-
-  /// No description provided for @tryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get tryAgain;
-
-  /// No description provided for @done.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get done;
-
-  /// No description provided for @continueLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueLabel;
-
-  /// No description provided for @codeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Code'**
-  String get codeLabel;
-
-  /// No description provided for @captchaLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'The text in the picture'**
-  String get captchaLabel;
-
-  /// No description provided for @stepEmailCode.
-  ///
-  /// In en, this message translates to:
-  /// **'A code was emailed to {email}. Enter it.'**
-  String stepEmailCode(String email);
-
-  /// No description provided for @stepTotp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the code from your authenticator app.'**
-  String get stepTotp;
-
-  /// No description provided for @stepUnblockCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Mozilla needs an unblock code for {email}. Check your email.'**
-  String stepUnblockCode(String email);
-
-  /// No description provided for @stepCaptcha.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the text in the picture to prove you are not a robot.'**
-  String get stepCaptcha;
-
-  /// No description provided for @stepEmailLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the link Mozilla emailed to {email}.'**
-  String stepEmailLink(String email);
+  /// **'The sign-in page could not open'**
+  String get browserSignInBroken;
 
   /// No description provided for @signInFailed.
   ///
@@ -242,113 +146,29 @@ abstract class AppLocalizations {
   /// **'Sign-in failed'**
   String get signInFailed;
 
-  /// No description provided for @signInCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-in cancelled'**
-  String get signInCancelled;
-
-  /// No description provided for @accountReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Account ready'**
-  String get accountReady;
-
-  /// No description provided for @accountReadyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You can connect now.'**
-  String get accountReadyHint;
-
-  /// No description provided for @signInNoAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'No Firefox Account has this email.'**
-  String get signInNoAccount;
-
-  /// No description provided for @signInNoAccountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Create one, then sign in here.'**
-  String get signInNoAccountHint;
-
-  /// No description provided for @signInWrongPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong password.'**
-  String get signInWrongPassword;
-
-  /// No description provided for @signInNoPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'This account has no password. Set one on Mozilla\'s site.'**
-  String get signInNoPassword;
-
-  /// No description provided for @signInTooManyAttempts.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many attempts. Try again later.'**
-  String get signInTooManyAttempts;
-
-  /// No description provided for @signInUnblockRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'That unblock code was rejected.'**
-  String get signInUnblockRejected;
-
-  /// No description provided for @signInWrongCode.
-  ///
-  /// In en, this message translates to:
-  /// **'That code is wrong.'**
-  String get signInWrongCode;
-
-  /// No description provided for @signInWrongTotp.
-  ///
-  /// In en, this message translates to:
-  /// **'That authenticator code is wrong.'**
-  String get signInWrongTotp;
-
-  /// No description provided for @signInTooManyCodes.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many codes. Try again later.'**
-  String get signInTooManyCodes;
-
   /// No description provided for @signInTimedOut.
   ///
   /// In en, this message translates to:
   /// **'The sign-in took too long. Try again.'**
   String get signInTimedOut;
 
-  /// No description provided for @signInNetwork.
+  /// No description provided for @signInCancelled.
   ///
   /// In en, this message translates to:
-  /// **'No connection to Mozilla. Check your network.'**
-  String get signInNetwork;
+  /// **'Sign-in cancelled'**
+  String get signInCancelled;
 
-  /// No description provided for @signInDns.
+  /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Mozilla\'s address could not be resolved.'**
-  String get signInDns;
+  /// **'Try again'**
+  String get tryAgain;
 
-  /// No description provided for @createAccountButton.
+  /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
-  /// **'Create an account'**
-  String get createAccountButton;
-
-  /// No description provided for @setPasswordButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a password'**
-  String get setPasswordButton;
-
-  /// No description provided for @captchaBroken.
-  ///
-  /// In en, this message translates to:
-  /// **'The picture could not be shown.'**
-  String get captchaBroken;
+  /// **'Cancel'**
+  String get cancel;
 
   /// No description provided for @statusConnected.
   ///
@@ -427,12 +247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'—'**
   String get latencyUnknown;
-
-  /// No description provided for @signedInAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as {email}'**
-  String signedInAs(String email);
 
   /// No description provided for @signOut.
   ///
@@ -596,17 +410,41 @@ abstract class AppLocalizations {
   /// **'Starting…'**
   String get coreStarting;
 
-  /// No description provided for @coreMissing.
+  /// No description provided for @startingCore.
   ///
   /// In en, this message translates to:
-  /// **'The VPN engine is missing. Reinstall the app.'**
-  String get coreMissing;
+  /// **'The VPN engine is starting…'**
+  String get startingCore;
 
-  /// No description provided for @coreLost.
+  /// No description provided for @errNotAnswering.
   ///
   /// In en, this message translates to:
-  /// **'The VPN engine stopped. Restart the app.'**
-  String get coreLost;
+  /// **'The VPN engine is not answering. Restart the app.'**
+  String get errNotAnswering;
+
+  /// No description provided for @errRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program is answering at the VPN engine\'s address.'**
+  String get errRefused;
+
+  /// No description provided for @errPortInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The port {port} is taken by another program.'**
+  String errPortInUse(String port);
+
+  /// No description provided for @errNoCore.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN engine is missing: {path}'**
+  String errNoCore(String path);
+
+  /// No description provided for @errCoreExited.
+  ///
+  /// In en, this message translates to:
+  /// **'The VPN engine stopped: {detail}'**
+  String errCoreExited(String detail);
 
   /// No description provided for @tunInstallPrompt.
   ///

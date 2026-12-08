@@ -279,30 +279,41 @@ class CoreApi {
   Future<void> setAccountOrder(List<String> ids) =>
       _json('POST', '/api/accounts/order', {'ids': ids});
 
-  /// Starts a sign-in with an email and password. The password goes only
-  /// to the core on loopback; the app keeps no copy.
-  Future<SignInState> startSignIn(String email, String password) async =>
-      SignInState.fromJson(
-        await _json('POST', '/api/signin', {
-          'email': email,
-          'password': password,
-        }),
-      );
+  /// Adds an account from a browser sign-in: the app's webview took the
+  /// person through accounts.firefox.com and captured the session token
+  /// (the WebChannel fxaccounts:login message). Polled like any sign-in.
+  Future<SignInState> startBrowserSignIn(
+    String email,
+    String sessionToken,
+  ) async => SignInState.fromJson(
+    await _json('POST', '/api/signin/browser', {
+      'email': email,
+      'session_token': sessionToken,
+    }),
+  );
 
-  /// Signs an account in again with its stored password; 409 when the core
-  /// has none, and the user must type it.
-  Future<SignInState> startSignInAgain(String accountId) async =>
-      SignInState.fromJson(
-        await _json('POST', '/api/signin', {'account_id': accountId}),
-      );
+  /// Opens the core's proxy for the browser sign-in and gives its address
+  /// ("127.0.0.1:port"): it reaches Mozilla's sign-in pages the way the
+  /// core's own account requests do, with no account and the VPN off.
+  /// [port] is the port the browser view was started with, which the core
+  /// takes again when it can.
+  Future<String> openSignInProxy({int port = 0}) async {
+    final reply = await _json('POST', '/api/signin/browser/proxy', {
+      'port': port,
+    });
+    final address = reply['address'];
+    if (address is! String || address.isEmpty) {
+      throw const CoreApiException(0, 'no sign-in proxy address');
+    }
+    return address;
+  }
+
+  /// The sign-in page closed: the proxy stops serving.
+  Future<void> closeSignInProxy() =>
+      _json('DELETE', '/api/signin/browser/proxy');
 
   Future<SignInState> signInState(String id) async =>
       SignInState.fromJson(await _json('GET', '/api/signin/${_seg(id)}'));
-
-  Future<SignInState> answerSignIn(String id, String value) async =>
-      SignInState.fromJson(
-        await _json('POST', '/api/signin/${_seg(id)}', {'value': value}),
-      );
 
   Future<void> cancelSignIn(String id) =>
       _json('DELETE', '/api/signin/${_seg(id)}');

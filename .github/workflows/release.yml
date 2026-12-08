@@ -172,7 +172,7 @@ jobs:
           $hash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:WINTUN_SHA256) { throw "wintun.dll checksum $hash is not $env:WINTUN_SHA256" }
           Copy-Item $dll "$env:RUNNER_TEMP\core\wintun.dll" -Force
-      - name: The installer and the portable zip
+      - name: The installer and the portable executable
         shell: pwsh
         run: |
           $v = '${{ needs.version.outputs.version }}'
@@ -180,13 +180,28 @@ jobs:
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item "app\build\windows\x64\runner\Release\*" $stage -Recurse -Force
           Copy-Item "$env:RUNNER_TEMP\core" "$stage\core" -Recurse -Force
-          $zip = "$env:RUNNER_TEMP\out\RyVPN-Windows-x64.zip"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\out" | Out-Null
-          Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal -Force
+
+          # The installer, from the staged app.
           $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
           & $iscc /Q "/DAppVersion=$v" "/DSourceDir=$stage" "/DOutputDir=$env:RUNNER_TEMP\out" "/DOutputName=RyVPN-Windows-Setup-x64" "app\windows\installer\ryvpn.iss"
           if ($LASTEXITCODE -ne 0) { throw 'the installer did not build' }
+
+          # The portable build: one executable, with the whole app packed
+          # inside it (cmd/ryvpn-portable unpacks it into the user's
+          # profile and runs it there).
+          Compress-Archive -Path "$stage\*" -DestinationPath "$env:RUNNER_TEMP\app.zip" -CompressionLevel Optimal -Force
+          Copy-Item "$env:RUNNER_TEMP\app.zip" "core\cmd\ryvpn-portable\app.zip" -Force
+          Push-Location core
+          try {
+            $env:APP_VERSION = $v
+            go generate ./cmd/ryvpn-portable
+            if ($LASTEXITCODE -ne 0) { throw 'go generate failed' }
+            go build -trimpath -ldflags "-s -w -X github.com/ReutMC/RyVPN/core/internal/version.Current=$v -X main.version=$v" -o "$env:RUNNER_TEMP\out\RyVPN-Windows-Portable-x64.exe" ./cmd/ryvpn-portable
+            if ($LASTEXITCODE -ne 0) { throw 'the portable build failed' }
+          } finally { Pop-Location }
+
           Get-ChildItem "$env:RUNNER_TEMP\out" | ForEach-Object { Write-Host ("Built {0} ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
       - uses: actions/upload-artifact@v7
         with:
@@ -232,7 +247,7 @@ jobs:
           | Android (older phones) | \`RyVPN-Android-armeabi-v7a.apk\` |
           | Android (x86_64) | \`RyVPN-Android-x86_64.apk\` |
           | Windows installer | \`RyVPN-Windows-Setup-x64.exe\` |
-          | Windows portable | \`RyVPN-Windows-x64.zip\` |
+          | Windows portable (one executable) | \`RyVPN-Windows-Portable-x64.exe\` |
 
           Check a download with \`SHA256SUMS.txt\`.
 
@@ -261,7 +276,7 @@ jobs:
           | اندروید (گوشی‌های قدیمی‌تر) | \`RyVPN-Android-armeabi-v7a.apk\` |
           | اندروید (x86_64) | \`RyVPN-Android-x86_64.apk\` |
           | نصب‌کننده ویندوز | \`RyVPN-Windows-Setup-x64.exe\` |
-          | ویندوز بدون نصب | \`RyVPN-Windows-x64.zip\` |
+          | ویندوز بدون نصب (یک فایل اجرایی) | \`RyVPN-Windows-Portable-x64.exe\` |
 
           صحت فایل را با \`SHA256SUMS.txt\` بررسی کنید.
 

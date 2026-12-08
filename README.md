@@ -8,7 +8,7 @@
 
 <p align="center"><b>Unofficial.</b> RyVPN is an independent project. It is not made, owned, sponsored, or endorsed by Mozilla, and is not affiliated with Mozilla in any way. See the <a href="#notice">notice</a>.</p>
 
-RyVPN is a very small client for Mozilla's Firefox VPN, for **Android** and **Windows**. You sign in with your own Firefox Account, pick a country, and tap Connect: all of the device's traffic then goes through the VPN tunnel.
+RyVPN is a very small client for Mozilla's Firefox VPN, for **Android** and **Windows**, made by [ReutMC](https://github.com/ReutMC). You sign in with your own Firefox Account, pick a country, and tap Connect: all of the device's traffic then goes through the VPN tunnel.
 
 It is built on the open-source [Arman VPN](https://github.com/armanlife/arman-vpn-client) client, with its Go core and Flutter interface, and keeps only what this app needs: signing in, choosing a country, the full tunnel, the theme, the language, and an update check against this repository's releases.
 
@@ -21,7 +21,7 @@ It is built on the open-source [Arman VPN](https://github.com/armanlife/arman-vp
 ## Features
 
 - **One screen.** The status, the country, a Connect button, and a timer. Nothing else.
-- **Sign in with a Firefox Account.** The app asks for your email and password (and for a code or a captcha when Mozilla asks). Connect stays unreachable until you are signed in.
+- **Sign in with a Firefox Account.** The sign-in page opens inside the app, exactly as Mozilla made it: the Firefox Account password, Google or Apple sign-in, the email confirmation and the CAPTCHA all happen there, and RyVPN reads the session the page signs in with — the password never touches the app. Connect stays unreachable until you are signed in.
 - **Full tunnel.** On Android the VPN routes all IPv4 and IPv6 traffic. On Windows a Wintun adapter with automatic routes carries everything. DNS goes through the tunnel, resolved over DNS-over-HTTPS inside it.
 - **Country choice.** "Automatic (best)" or a country from Mozilla's server list, with its flag and its delay, and a search field.
 - **Two languages, two themes.** English and Persian (fully right-to-left), with a light and a dark theme.
@@ -46,14 +46,14 @@ It is built on the open-source [Arman VPN](https://github.com/armanlife/arman-vp
 | Android, older phones (ARMv7) | [RyVPN-Android-armeabi-v7a.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-armeabi-v7a.apk) |
 | Android, x86_64 | [RyVPN-Android-x86_64.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-x86_64.apk) |
 | Windows installer (x64) | [RyVPN-Windows-Setup-x64.exe](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-Setup-x64.exe) |
-| Windows portable (x64) | [RyVPN-Windows-x64.zip](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-x64.zip) |
+| Windows portable (x64) | [RyVPN-Windows-Portable-x64.exe](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-Portable-x64.exe) |
 
 The newest release is on the [releases page](https://github.com/ReutMC/RyVPN/releases/latest); its `SHA256SUMS.txt` holds every file's checksum.
 
 **Which file should I download?**
 
 - **Android:** if you are not sure, take **Universal**; it installs on every phone. **ARM64** is for most phones today and is smaller. **ARMv7** is for older phones. **x86_64** is for emulators and a few tablets.
-- **Windows:** **Setup** is a normal installer. **Portable** needs no installation and runs from any folder you can write to.
+- **Windows:** **Setup** is a normal installer. **Portable** is a single executable that needs no installation: it unpacks itself into `%LOCALAPPDATA%\RyVPN` and runs from there, keeping its account and settings even when you replace it with a newer one.
 
 ## How to use
 
@@ -98,6 +98,14 @@ go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
 mkdir -p ../app/build/windows/x64/runner/Release/core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-core.exe ./cmd/ryvpn-core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-tun.exe ./cmd/ryvpn-tun
+
+# The single-file portable executable, from the same app folder.
+cd ..
+powershell Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath app.zip
+cp app.zip core/cmd/ryvpn-portable/app.zip
+cd core
+go generate ./cmd/ryvpn-portable
+go build -trimpath -ldflags "-X main.version=1.0.0" -o ../RyVPN-Portable.exe ./cmd/ryvpn-portable
 ```
 
 The release workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml) does all of this, signs the APKs, and publishes them.
@@ -108,7 +116,7 @@ RyVPN is free software under the **GNU General Public License, version 3**. See 
 
 ## Credits
 
-RyVPN is a fork of [Arman VPN](https://github.com/armanlife/arman-vpn-client) by its own developer; thank you for the core, the tunnel, and the sign-in flow. It is built on the work of these open-source projects:
+RyVPN is made by [ReutMC](https://github.com/ReutMC). It is a fork of [Arman VPN](https://github.com/armanlife/arman-vpn-client) by its own developer; thank you for the core, the tunnel, and the sign-in flow. It is built on the work of these open-source projects:
 
 - [Flutter](https://flutter.dev)
 - [Go](https://go.dev)
