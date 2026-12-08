@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The app's mark: a white lightning bolt with slightly rounded corners,
-/// the same shape as the launcher icon and the Windows executable's icon.
+/// The app's mark: a white lightning bolt, the same shape as the launcher
+/// icon and the Windows executable's icon.
 class BoltMark extends StatelessWidget {
   const BoltMark({super.key, this.size = 96, this.color = Colors.white});
 
@@ -16,6 +16,27 @@ class BoltMark extends StatelessWidget {
   );
 }
 
+/// The bolt's outline, measured from the app's icon (a 100x100 tile).
+const List<Offset> boltOutline = [
+  Offset(52.0, 15.6),
+  Offset(64.9, 15.7),
+  Offset(65.8, 16.5),
+  Offset(65.8, 18.5),
+  Offset(56.4, 37.9),
+  Offset(71.7, 38.3),
+  Offset(72.7, 39.2),
+  Offset(72.7, 40.4),
+  Offset(39.0, 80.1),
+  Offset(36.7, 82.0),
+  Offset(35.3, 81.4),
+  Offset(35.3, 79.9),
+  Offset(45.3, 52.6),
+  Offset(32.4, 52.5),
+  Offset(31.2, 51.1),
+  Offset(31.6, 49.1),
+  Offset(49.8, 16.7),
+];
+
 class _BoltPainter extends CustomPainter {
   const _BoltPainter(this.color);
 
@@ -23,16 +44,8 @@ class _BoltPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const points = [
-      Offset(57, 4),
-      Offset(16, 57),
-      Offset(45, 57),
-      Offset(39, 96),
-      Offset(84, 41),
-      Offset(54, 41),
-    ];
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final p in points.skip(1)) {
+    final path = Path()..moveTo(boltOutline.first.dx, boltOutline.first.dy);
+    for (final p in boltOutline.skip(1)) {
       path.lineTo(p.dx, p.dy);
     }
     path.close();
@@ -44,14 +57,14 @@ class _BoltPainter extends CustomPainter {
 
     canvas.save();
     canvas.scale(size.width / 100, size.height / 100);
-    // A round-joined stroke of the same colour softens the corners.
+    // A round-joined stroke of the same colour keeps the corners soft.
     canvas.drawPath(
       path,
       paint
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round
-        ..strokeWidth = 9,
+        ..strokeWidth = 1.2,
     );
     canvas.drawPath(
       path,
@@ -66,32 +79,41 @@ class _BoltPainter extends CustomPainter {
   bool shouldRepaint(_BoltPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// The bolt on a turquoise tile, the app's logo.
+/// The bolt on a cyan-to-blue tile, the app's logo.
 class BoltTile extends StatelessWidget {
-  const BoltTile({super.key, this.size = 96, this.radius = 24});
+  const BoltTile({super.key, this.size = 96, this.radius});
 
   final double size;
-  final double radius;
+
+  /// The tile's corner radius; 20% of the size when left out.
+  final double? radius;
 
   @override
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(radius ?? size * 0.2),
       gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF19D3E3), Color(0xFF0A8FA3)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF44EDD2),
+          Color(0xFF18DCD0),
+          Color(0xFF03C3C8),
+          Color(0xFF02AABF),
+          Color(0xFF0290B6),
+        ],
+        stops: [0, 0.25, 0.5, 0.75, 1],
       ),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF14C4D6).withValues(alpha: 0.35),
+          color: const Color(0xFF02AABF).withValues(alpha: 0.35),
           blurRadius: 24,
           offset: const Offset(0, 8),
         ),
       ],
     ),
-    child: Center(child: BoltMark(size: size * 0.66)),
+    child: Center(child: BoltMark(size: size * 0.95)),
   );
 }
