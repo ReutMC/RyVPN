@@ -19,18 +19,9 @@ APP = os.path.join(ROOT, "app")
 TMP = "/tmp/ryvpn-icons"
 os.makedirs(TMP, exist_ok=True)
 
-TILE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#19D3E3"/>
-      <stop offset="1" stop-color="#0A8FA3"/>
-    </linearGradient>
-  </defs>
-  <rect width="100" height="100" rx="{rx}" fill="url(#g)"/>
-  <path d="M57 8 L19 56 L44 56 L40 92 L81 44 L54 44 Z"
-        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="7"
-        stroke-linejoin="round" stroke-linecap="round"/>
-</svg>"""
+# The app's mark, authored as SVG (assets/logo.svg): the tile and the bolt.
+# The adaptive icon's layers are derived from the same path.
+LOGO_SVG = os.path.join(APP, "assets/logo.svg")
 
 # The adaptive icon's foreground: the bolt alone, inside the 66/108 safe
 # zone, on a transparent 108 dp canvas.
@@ -52,7 +43,13 @@ BG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" vie
 
 
 def render(svg, path, size, rx=None):
-    text = svg.replace("{size}", str(size)).replace("{rx}", str(rx if rx is not None else 20))
+    """Renders an SVG text (or, when it names a file, that file) to a PNG."""
+    if os.path.exists(svg):
+        with open(svg, encoding="utf-8") as f:
+            text = f.read()
+    else:
+        text = svg
+    text = text.replace("{size}", str(size)).replace("{rx}", str(rx if rx is not None else 20))
     cairosvg.svg2png(bytestring=text.encode(), write_to=path,
                      output_width=size, output_height=size)
     return path
@@ -66,7 +63,7 @@ def main():
     for name, size in mipmap.items():
         folder = os.path.join(res, f"mipmap-{name}")
         os.makedirs(folder, exist_ok=True)
-        render(TILE_SVG, os.path.join(folder, "ic_launcher.png"), size, rx=20)
+        render(LOGO_SVG, os.path.join(folder, "ic_launcher.png"), size)
         # The layers, 108 dp each.
         layer = int(size * 108 / 48)
         render(BG_SVG, os.path.join(folder, "ic_launcher_background.png"), layer)
@@ -78,7 +75,7 @@ def main():
     images = []
     for size in sizes:
         path = os.path.join(TMP, f"icon-{size}.png")
-        render(TILE_SVG, path, size, rx=18)
+        render(LOGO_SVG, path, size)
         images.append((size, path))
     ico = os.path.join(APP, "windows/runner/resources/app_icon.ico")
     os.makedirs(os.path.dirname(ico), exist_ok=True)
@@ -92,10 +89,6 @@ def main():
         f.write(_ico(images))
     print("wrote", core_ico)
 
-    # The app's logo, for the UI.
-    logo = os.path.join(APP, "assets/logo.png")
-    render(TILE_SVG, logo, 512, rx=22)
-    print("wrote", logo)
 
 
 def _ico(images):

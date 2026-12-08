@@ -27,8 +27,6 @@ flutter:
   generate: true
 
   assets:
-    # The app's mark: a white lightning bolt on a turquoise tile.
-    - assets/logo.svg
     # Country flags from flag-icons (MIT, assets/flags/LICENSE).
     - assets/flags/
     - assets/fonts/Inter/OFL.txt
