@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/egress"
+	"github.com/ReutMC/RyVPN/core/internal/egress"
 )
 
-// fastlyASN is Fastly's network, where Firefox VPN's exits are.
+// fastlyASN is Fastly's network, where RyVPN's exits are.
 const fastlyASN = 54113
 
 // detailsURL names this device's public address and its network, as the
@@ -19,7 +19,7 @@ const fastlyASN = 54113
 var detailsURL = "https://api-ipv4.ip.sb/geoip"
 
 // InsideVPN reports whether this device's own traffic, outside the tunnel,
-// already leaves the internet through Fastly, the network of Firefox VPN's
+// already leaves the internet through Fastly, the network of RyVPN's
 // exits (and of iCloud Private Relay's): the internet itself goes through
 // such a VPN, on this device or another (a TV that uses a computer's
 // proxy). Mozilla's proxies let only web ports through, so this program's

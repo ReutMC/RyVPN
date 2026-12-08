@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/controlplane"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/controlplane"
 )
 
 type fixtureTransport struct{}

@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/guardian"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/resolver"
+	"github.com/ReutMC/RyVPN/core/internal/guardian"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/resolver"
 )
 
 const maxOpenTunnelRebuildRetries = 3

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/routing"
-	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
+	"github.com/ReutMC/RyVPN/core/internal/routing"
+	"github.com/ReutMC/RyVPN/core/internal/securefile"
 )
 
 // writeTestGeoIP writes a geoip.dat with the given tags and networks into
@@ -59,8 +59,9 @@ func TestRoutingSettingsApplyLive(t *testing.T) {
 	if cfg.Routing.Enabled || d.routingView().Active {
 		t.Fatal("routing must be off by default")
 	}
-	// The region's presets are in the Direct list itself.
-	if cfg.Routing.Region != "ir" || strings.Join(cfg.Routing.Direct, " ") != "geosite:ir ext:iran.dat:ir geoip:ir geoip:private" {
+	// RyVPN starts with no region and no direct rules: everything goes
+	// through the VPN until the user turns routing on.
+	if cfg.Routing.Region != "" || len(cfg.Routing.Direct) != 0 {
 		t.Fatalf("default region %q and direct rules %q", cfg.Routing.Region, cfg.Routing.Direct)
 	}
 	if got := strings.Join(d.routingView().Direct, " "); got != strings.Join(cfg.Routing.Direct, " ") {
@@ -72,8 +73,10 @@ func TestRoutingSettingsApplyLive(t *testing.T) {
 		t.Fatal(err)
 	}
 	view := d.routingView()
-	if view.Active || !strings.Contains(view.Error, "geosite.dat") {
-		t.Fatalf("without lists routing waits for them: %+v", view)
+	// With no region and no rules nothing names a list, so the router
+	// runs at once and everything goes through the proxy.
+	if !view.Active || view.Error != "" {
+		t.Fatalf("routing with no rules must run: %+v", view)
 	}
 
 	// No region: the old region's presets leave the list, private
@@ -88,7 +91,7 @@ func TestRoutingSettingsApplyLive(t *testing.T) {
 	if !view.Active || view.Error != "" || view.Region != "" {
 		t.Fatalf("rules with the network list work at once: %+v", view)
 	}
-	if got := strings.Join(view.Direct, " "); got != "geoip:private domain:shop.ir 10.0.0.0/8" {
+	if got := strings.Join(view.Direct, " "); got != "domain:shop.ir 10.0.0.0/8" {
 		t.Fatalf("effective direct rules %q", got)
 	}
 
@@ -166,7 +169,8 @@ func TestDestinationTest(t *testing.T) {
 	for target, want := range map[string]destinationTest{
 		"https://www.shop.ir/cart?x=1": {Host: "www.shop.ir", Port: "443", Route: "direct", Rule: "domain:shop.ir"},
 		"10.1.2.3:9898":                {Host: "10.1.2.3", Port: "9898", Route: "direct", Rule: "10.0.0.0/8"},
-		"192.168.1.1":                  {Host: "192.168.1.1", Route: "direct", Rule: "geoip:private"},
+		// No region: private networks go through the VPN too.
+		"192.168.1.1":                  {Host: "192.168.1.1", Route: "proxy"},
 		"ads.example":                  {Host: "ads.example", Route: "block", Rule: "full:ads.example"},
 		"example.com:9898":             {Host: "example.com", Port: "9898", Route: "proxy", PortRefused: true},
 		"[2001:db8::1]:443":            {Host: "2001:db8::1", Port: "443", Route: "proxy"},

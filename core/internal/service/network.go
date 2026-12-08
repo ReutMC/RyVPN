@@ -13,15 +13,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/controlplane"
-	"github.com/armanlife/arman-vpn-client/core/internal/evasion"
-	"github.com/armanlife/arman-vpn-client/core/internal/guardian"
-	"github.com/armanlife/arman-vpn-client/core/internal/hellosplit"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
-	"github.com/armanlife/arman-vpn-client/core/internal/resolver"
-	"github.com/armanlife/arman-vpn-client/core/internal/warp"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/controlplane"
+	"github.com/ReutMC/RyVPN/core/internal/evasion"
+	"github.com/ReutMC/RyVPN/core/internal/guardian"
+	"github.com/ReutMC/RyVPN/core/internal/hellosplit"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/proxy"
+	"github.com/ReutMC/RyVPN/core/internal/resolver"
+	"github.com/ReutMC/RyVPN/core/internal/warp"
 )
 
 const apiRelayDialTimeout = 20 * time.Second

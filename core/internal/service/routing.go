@@ -15,12 +15,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/controlplane"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
-	"github.com/armanlife/arman-vpn-client/core/internal/routing"
-	"github.com/armanlife/arman-vpn-client/core/internal/tun"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/controlplane"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/proxy"
+	"github.com/ReutMC/RyVPN/core/internal/routing"
+	"github.com/ReutMC/RyVPN/core/internal/tun"
 )
 
 // listDownloadTimeout bounds downloading both routing lists.

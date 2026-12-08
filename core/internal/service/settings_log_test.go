@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/config"
 )
 
 // The settings line names modes and switches, never an address or a login.
@@ -28,7 +28,7 @@ func TestSettingsSummary(t *testing.T) {
 	cfg.DNS.Servers = []string{"https://dns.example/dns-query"}
 	cfg.DNS.FallbackToSystem = false
 	got = settingsSummary(cfg)
-	for _, want := range []string{"relay=own", "shared_relay=off", "upstream_proxy=socks5", "warp=off(upstream_proxy)", "fragment=sni", "dns=custom", "dns_fallback=off"} {
+	for _, want := range []string{"relay=own", "shared_relay=off", "upstream_proxy=socks5", "warp=off", "fragment=sni", "dns=custom", "dns_fallback=off"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("settings %q lack %q", got, want)
 		}

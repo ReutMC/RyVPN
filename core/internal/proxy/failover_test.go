@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/accounts"
-	"github.com/armanlife/arman-vpn-client/core/internal/fxa"
-	"github.com/armanlife/arman-vpn-client/core/internal/guardian"
-	"github.com/armanlife/arman-vpn-client/core/internal/serverlist"
+	"github.com/ReutMC/RyVPN/core/internal/accounts"
+	"github.com/ReutMC/RyVPN/core/internal/fxa"
+	"github.com/ReutMC/RyVPN/core/internal/guardian"
+	"github.com/ReutMC/RyVPN/core/internal/serverlist"
 )
 
 // failoverCountries has Germany with two servers in Berlin and one in

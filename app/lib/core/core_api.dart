@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'models.dart';
-import 'relay_test.dart';
 
 /// Where the core's API listens and the local token that authorizes the
 /// app (`X-Local-Token`, read from `local-api.token` in the data folder).
@@ -69,7 +68,7 @@ abstract final class CoreLocator {
   static const _defaultPort = 10820;
 
   /// The folder name under the per-user data location (macOS).
-  static const appFolder = 'Arman VPN';
+  static const appFolder = 'RyVPN';
 
   /// The file next to the app that makes it portable: its data stays in
   /// `user-data` beside it instead of the per-user location.
@@ -96,14 +95,14 @@ abstract final class CoreLocator {
   }
 
   /// The per-user data folders of the versions before 1.0.9, when the
-  /// program was called Firefox VPN, by the new folder's name: beside it.
+  /// program was called RyVPN, by the new folder's name: beside it.
   static const legacyFolders = {
-    appFolder: 'Firefox VPN Client',
-    linuxFolder: 'firefox-vpn-client',
+    appFolder: 'RyVPN Client',
+    linuxFolder: 'ryvpn',
   };
 
   /// The folder name under the per-user data location (Linux).
-  static const linuxFolder = 'arman-vpn';
+  static const linuxFolder = 'ryvpn';
 
   /// Moves the data folder of a version before 1.0.9 to [dir] when only the
   /// old one exists (the core does the same: MoveLegacyDataDir in
@@ -253,21 +252,6 @@ class CoreApi {
       WarpInfo.fromJson(await _json('GET', '/api/warp'));
 
   /// Forgets the WARP engine's log lines.
-  /// Tests an upstream proxy as the form holds it, saved or not.
-  Future<UpstreamTest> upstreamProxyTest({
-    required String type,
-    required String address,
-    required String username,
-    required String password,
-  }) async => UpstreamTest.fromJson(
-    await _json('POST', '/api/upstream-proxy/test', {
-      'type': type,
-      'address': address,
-      'username': username,
-      'password': password,
-    }, _slow),
-  );
-
   Future<void> clearWarpLog() => _json('POST', '/api/warp/clear', const {});
 
   /// Sends one request through WARP, starting it for the test if needed.
@@ -304,39 +288,6 @@ class CoreApi {
           'password': password,
         }),
       );
-
-  /// Adds an account from a browser sign-in: the webview took the person
-  /// through accounts.firefox.com and captured the session token; the core
-  /// exchanges it for the account's tokens. Polled like any sign-in.
-  Future<SignInState> startBrowserSignIn(
-    String email,
-    String sessionToken,
-  ) async => SignInState.fromJson(
-    await _json('POST', '/api/signin/browser', {
-      'email': email,
-      'session_token': sessionToken,
-    }),
-  );
-
-  /// Opens the core's proxy for the browser sign-in and gives its address
-  /// ("127.0.0.1:port"): it reaches Mozilla's sign-in pages the way the
-  /// core's own account requests do, with no account and the VPN off.
-  /// [port] is the port the browser view was started with, which the core
-  /// takes again when it can.
-  Future<String> openSignInProxy({int port = 0}) async {
-    final reply = await _json('POST', '/api/signin/browser/proxy', {
-      'port': port,
-    });
-    final address = reply['address'];
-    if (address is! String || address.isEmpty) {
-      throw const CoreApiException(0, 'no sign-in proxy address');
-    }
-    return address;
-  }
-
-  /// The sign-in page closed: the proxy stops serving.
-  Future<void> closeSignInProxy() =>
-      _json('DELETE', '/api/signin/browser/proxy');
 
   /// Signs an account in again with its stored password; 409 when the core
   /// has none, and the user must type it.
@@ -574,65 +525,6 @@ class CoreApi {
   }
 
   /// Uses a separate connection so closing the diagnostic dialog cancels
-  /// this request without interrupting status polling or the VPN.
-  Stream<RelayTestEvent> testRelay(String url) {
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 3)
-      ..findProxy = (_) => 'DIRECT';
-    late final StreamController<RelayTestEvent> events;
-    var cancelled = false;
-    events = StreamController<RelayTestEvent>(
-      onListen: () async {
-        try {
-          final req = await client
-              .postUrl(endpoint.baseUri.replace(path: '/api/relay/test'))
-              .timeout(_normal);
-          req.headers.set('X-Local-Token', endpoint.token);
-          req.headers.contentType = ContentType.json;
-          req.write(jsonEncode({'url': url, 'stream': true}));
-          final res = await req.close().timeout(_slow);
-          if (res.statusCode != 200) {
-            // Never expose an echoed input address from an older API.
-            throw CoreApiException(
-              res.statusCode,
-              'Relay diagnostics API returned HTTP ${res.statusCode}.',
-            );
-          }
-          await for (final line
-              in res
-                  .transform(utf8.decoder)
-                  .transform(const LineSplitter())
-                  .timeout(const Duration(seconds: 40))) {
-            if (cancelled) break;
-            if (line.isEmpty) continue;
-            final event = jsonDecode(line);
-            if (event is Map<String, Object?>) {
-              events.add(RelayTestEvent.fromJson(event));
-            }
-          }
-        } catch (error) {
-          if (!cancelled) {
-            events.addError(
-              error is CoreApiException
-                  ? error
-                  : const CoreApiException(
-                      0,
-                      'The relay diagnostic connection ended unexpectedly.',
-                    ),
-            );
-          }
-        } finally {
-          client.close(force: true);
-          if (!cancelled) unawaited(events.close());
-        }
-      },
-      onCancel: () {
-        cancelled = true;
-        client.close(force: true);
-      },
-    );
-    return events.stream;
-  }
 
   /// The backup file: the data folder (accounts and settings) as a zip,
   /// and the name the core gives it.
@@ -660,7 +552,7 @@ class CoreApi {
       final disposition = res.headers.value('content-disposition') ?? '';
       final name =
           RegExp(r'filename="([^"]+)"').firstMatch(disposition)?.group(1) ??
-          'Arman-VPN-backup.zip';
+          'RyVPN-backup.zip';
       return (name: name, bytes: bytes);
     } on SocketException catch (e) {
       throw CoreUnavailable(

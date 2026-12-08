@@ -9,17 +9,17 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
 )
 
 // The service of the versions before 1.0.9, when the program was called
-// Firefox VPN: its name and its folder in Program Files. The app of those
+// RyVPN: its name and its folder in Program Files. The app of those
 // versions talks to it, the new app does not; installing or removing the
 // new service removes it (one administrator prompt, the first time TUN mode
 // is used after the update).
 const (
-	legacyServiceName = "FirefoxVPNTun"
-	legacyFolder      = "Firefox VPN"
+	legacyServiceName = "RyVPNTun"
+	legacyFolder      = "RyVPN"
 )
 
 // removeLegacy stops and removes the old service and its folder, if they
@@ -40,7 +40,7 @@ func removeLegacy(m *mgr.Mgr) {
 		return
 	}
 	dir := filepath.Join(pf, legacyFolder)
-	if _, err := os.Stat(filepath.Join(dir, "firefox-vpn-tun.exe")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "ryvpn-tun.exe")); err != nil {
 		// Not the old service's folder (or gone already).
 		return
 	}

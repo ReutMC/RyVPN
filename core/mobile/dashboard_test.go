@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/service"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/service"
 )
 
 func TestDashboardStartsWithConfiguredPortTaken(t *testing.T) {

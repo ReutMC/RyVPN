@@ -1,184 +1,113 @@
 <div align="center">
 
-**🇺🇸 English** &nbsp;/&nbsp; [🇨🇳 简体中文](docs/readme/README_zh.md) &nbsp;/&nbsp; [🇷🇺 Русский](docs/readme/README_ru.md) &nbsp;/&nbsp; [🇮🇷 فارسی](docs/readme/README_fa.md)
-
-</div>
-<br>
-
-<p align="center"><img src="docs/images/logo.png" width="128" alt="Arman VPN"></p>
-
-<h1 align="center">Arman VPN</h1>
-
-<p align="center"><b>Unofficial project.</b> Arman VPN is an independent project. It is not made, owned, sponsored, or endorsed by Mozilla, and is not affiliated with Mozilla in any way. See the <a href="#disclaimer">disclaimer</a>.</p>
-
-<div align="center">
-
-[![Downloads](https://img.shields.io/github/downloads/armanlife/arman-vpn-client/total?style=flat-square&logo=github&label=Downloads)](https://github.com/armanlife/arman-vpn-client/releases)
-[![Last Version](https://img.shields.io/github/v/release/armanlife/arman-vpn-client?style=flat-square&label=Version)](https://github.com/armanlife/arman-vpn-client/releases/latest)
-[![License](https://img.shields.io/github/license/armanlife/arman-vpn-client?style=flat-square&label=License)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-ArmanVPNClient-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ArmanVPNClient)
+**English** &nbsp;·&nbsp; [فارسی](README_fa.md)
 
 </div>
 
-## What is Arman VPN?
+<h1 align="center">RyVPN</h1>
 
-**Arman VPN** is a free, open-source VPN that works with a Firefox Account. It carries your internet traffic through Mozilla's servers, on **Fastly**'s infrastructure, over secure **HTTP/1.1, HTTP/2, and HTTP/3** tunnels.
+<p align="center"><b>Unofficial.</b> RyVPN is an independent project. It is not made, owned, sponsored, or endorsed by Mozilla, and is not affiliated with Mozilla in any way. See the <a href="#notice">notice</a>.</p>
 
-For **Android, Windows, macOS, and Linux**; completely free, with no ads.
+RyVPN is a very small client for Mozilla's Firefox VPN, for **Android** and **Windows**. You sign in with your own Firefox Account, pick a country, and tap Connect: all of the device's traffic then goes through the VPN tunnel.
 
-<p align="center"><a href="https://raw.githubusercontent.com/armanlife/arman-vpn-client/main/docs/screenshots/main.webp" target="_blank"><img src="docs/screenshots/main.webp" width="720" alt="Arman VPN"></a></p>
+It is built on the open-source [Arman VPN](https://github.com/armanlife/arman-vpn-client) client, with its Go core and Flutter interface, and keeps only what this app needs: signing in, choosing a country, the full tunnel, the theme, the language, and an update check against this repository's releases.
 
-## 🚀 Main features
+## Notice
 
-✈️ Cross-platform: Android, Windows, macOS, and Linux
+- RyVPN is **unofficial**. Mozilla did not make it, does not own, sponsor, or endorse it, and has no part in its development or support. Questions and problems belong in [this repository](https://github.com/ReutMC/RyVPN/issues), not with Mozilla.
+- You sign in with **your own Firefox Account**. Mozilla's terms, data limits, and availability apply to that account. Your password and sign-in tokens stay on your device.
+- RyVPN has **no telemetry and no analytics**. It talks to Mozilla's own endpoints, and to GitHub to check for a newer release. Nothing else.
 
-📺 Android TV: works with the remote control
+## Features
 
-⭐ Very easy to use, with a simple interface
+- **One screen.** The status, the country, a Connect button, and a timer. Nothing else.
+- **Sign in with a Firefox Account.** The app asks for your email and password (and for a code or a captcha when Mozilla asks). Connect stays unreachable until you are signed in.
+- **Full tunnel.** On Android the VPN routes all IPv4 and IPv6 traffic. On Windows a Wintun adapter with automatic routes carries everything. DNS goes through the tunnel, resolved over DNS-over-HTTPS inside it.
+- **Country choice.** "Automatic (best)" or a country from Mozilla's server list, with its flag and its delay, and a search field.
+- **Two languages, two themes.** English and Persian (fully right-to-left), with a light and a dark theme.
+- **No split tunneling.** Every app goes through the VPN; there are no per-app rules to get wrong.
 
-🆓 Free: 50 GB a month for every Firefox Account
-
-🌐 Mozilla's servers: choose a country with a ping test, or let the app pick the best server
-
-⚡ Fast, stable connections over HTTP/1.1, HTTP/2, and HTTP/3
-
-🦊 Looks like Firefox: connections to Mozilla start with Firefox's own TLS fingerprint (uTLS)
-
-🔀 Smart routing (split tunneling): choose the sites and apps that skip the VPN
-
-🧱 If your network blocks the connection: TLS fragmentation, upstream SOCKS5 proxy, and a [relay server](docs/relay/README.md)
-
-💾 Backup and import: your accounts and settings in one file, for another device or a server
-
-⚙️ Advanced connection options: IPv4, IPv6, or dual-stack, and a custom MTU
-
-🔒 Encrypted DNS (DNS over HTTPS)
-
-🌍 15 languages, including English, Persian, Chinese, and Russian
-
-🌙 Light and dark themes
-
-🛡 Open source, secure, and community-driven
-
-🔄 Automatic updates
-
-## 📸 Screenshots
+## Screenshots
 
 <p align="center">
-<img src="docs/screenshots/phone_01.webp" width="240" alt="Home">&nbsp;&nbsp;
-<img src="docs/screenshots/phone_02.webp" width="240" alt="Servers">&nbsp;&nbsp;
-<img src="docs/screenshots/phone_03.webp" width="240" alt="Settings">
+<img src="docs/screenshots/home-dark.png" width="260" alt="The home screen">
+&nbsp;
+<img src="docs/screenshots/countries.png" width="260" alt="Choosing a country">
+&nbsp;
+<img src="docs/screenshots/settings.png" width="260" alt="The settings">
 </p>
 
-## 📥 Download
+## Download
 
-<table>
-<thead>
-<tr><th>System</th><th>Download</th></tr>
-</thead>
-<tbody>
-<tr><td>Android</td><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Android-universal.apk"><img src="https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white" alt="APK Universal"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Android-arm64-v8a.apk"><img src="https://img.shields.io/badge/APK-ARMv8-2da44e?logo=android&logoColor=white" alt="APK ARMv8"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Android-armeabi-v7a.apk"><img src="https://img.shields.io/badge/APK-ARMv7-4ac26b?logo=android&logoColor=white" alt="APK ARMv7"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Android-x86_64.apk"><img src="https://img.shields.io/badge/APK-x64-6fdd8b?logo=android&logoColor=white" alt="APK x64"></a></td></tr>
-<tr><td>Android TV</td><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Android-universal.apk"><img src="https://img.shields.io/badge/APK-Universal-1a7f37?logo=android&logoColor=white" alt="APK Universal"></a></td></tr>
-<tr><td>Windows</td><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae?logo=windows&logoColor=white" alt="Setup x64"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Windows-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0969da" alt="Portable x64"></a></td></tr>
-<tr><td>macOS</td><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-macOS.dmg"><img src="https://img.shields.io/badge/DMG-Universal-24292f?logo=apple&logoColor=white" alt="DMG Universal"></a></td></tr>
-<tr><td rowspan="2">Linux</td><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Linux-amd64.tar.gz"><img src="https://img.shields.io/badge/App-amd64-e36209?logo=linux&logoColor=white" alt="App amd64"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/Arman-VPN-Linux-arm64.tar.gz"><img src="https://img.shields.io/badge/App-ARM64-e36209?logo=linux&logoColor=white" alt="App ARM64"></a></td></tr>
-<tr><td><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-amd64.tar.gz"><img src="https://img.shields.io/badge/Core-amd64-f0883e?logo=linux&logoColor=white" alt="Core amd64"></a><br><a href="https://github.com/armanlife/arman-vpn-client/releases/latest/download/arman-vpn-core-linux-arm64.tar.gz"><img src="https://img.shields.io/badge/Core-ARM64-f6a35e?logo=linux&logoColor=white" alt="Core ARM64"></a></td></tr>
-</tbody>
-</table>
+| System | File |
+| --- | --- |
+| Android, every phone | [RyVPN-Android-universal.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-universal.apk) |
+| Android, most phones (ARM64) | [RyVPN-Android-arm64-v8a.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-arm64-v8a.apk) |
+| Android, older phones (ARMv7) | [RyVPN-Android-armeabi-v7a.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-armeabi-v7a.apk) |
+| Android, x86_64 | [RyVPN-Android-x86_64.apk](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Android-x86_64.apk) |
+| Windows installer (x64) | [RyVPN-Windows-Setup-x64.exe](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-Setup-x64.exe) |
+| Windows portable (x64) | [RyVPN-Windows-x64.zip](https://github.com/ReutMC/RyVPN/releases/latest/download/RyVPN-Windows-x64.zip) |
+
+The newest release is on the [releases page](https://github.com/ReutMC/RyVPN/releases/latest); its `SHA256SUMS.txt` holds every file's checksum.
 
 **Which file should I download?**
 
-- **Android:** if you are not sure, take **Universal**; it installs on every phone. **ARMv8** is for most of today's phones and is smaller.
-- **Windows:** **Setup** is a normal installer; **Portable** needs no install and runs from any folder.
-- **Linux:** **App** for a Linux desktop (with a graphical environment); **Core** for a server (without a graphical environment, with a web panel).
-- **A server, in Docker:** the core image from the same release tag. See [Docker](#docker).
+- **Android:** if you are not sure, take **Universal**; it installs on every phone. **ARM64** is for most phones today and is smaller. **ARMv7** is for older phones. **x86_64** is for emulators and a few tablets.
+- **Windows:** **Setup** is a normal installer. **Portable** needs no installation and runs from any folder you can write to.
 
-## 💻 Install and update on Linux and macOS
+## How to use
 
-> Windows and Android users don't need this section: take the installer from the "Download" table above.
+1. Open RyVPN and sign in with your Firefox Account.
+2. Tap the country chip to keep **Automatic** or to choose a country.
+3. Tap **Connect**. Android asks for permission to set up the VPN the first time; Windows asks for administrator permission once, to install its tunnel service.
+4. Tap the button again to disconnect. Your normal network and DNS settings come back.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/armanlife/arman-vpn-client/main/install.sh | bash
-```
-
-### 🌐 Web panel
-
-For Linux servers, Arman VPN has a **web panel** that opens in any browser and has everything the app has: managing accounts and data, choosing a server and testing delay, the connection test, the live log, and every setting.
-
-<p align="center"><img src="docs/screenshots/web.webp" width="720" alt="Web panel"></p>
-
-- **Panel address:** `http://SERVER-IP:10820/app/`, with a username and password. The exact address is shown at the end of the install.
-- **Proxy:** SOCKS5 and HTTP on port `10810`, with a username and password of its own.
-
-### ⌨️ Managing from the terminal
-
-On the server, run `sudo arman-vpn` to open the management menu:
-
-```text
-$ sudo arman-vpn
-
-  Arman VPN
-  ────────────────────────────────────────────────────────────────────────────
-    Service     ● running
-    Autostart   on
-  ────────────────────────────────────────────────────────────────────────────
-   0) Exit
-  ────────────────────────────────────────────────────────────────────────────
-   1) Update                                   arman-vpn update
-   2) Uninstall                                arman-vpn uninstall
-  ────────────────────────────────────────────────────────────────────────────
-   3) Set panel login                          arman-vpn panel
-   4) View panel info                          arman-vpn panel-info
-  ────────────────────────────────────────────────────────────────────────────
-   5) Status                                   arman-vpn status
-   6) Start                                    arman-vpn start
-   7) Stop                                     arman-vpn stop
-   8) Restart                                  arman-vpn restart
-   9) Show the log                             arman-vpn logs
-  ────────────────────────────────────────────────────────────────────────────
-  10) Enable autostart                         arman-vpn enable
-  11) Disable autostart                        arman-vpn disable
-  ────────────────────────────────────────────────────────────────────────────
-  12) Add a Firefox Account                    arman-vpn add-account
-  13) List the accounts                        arman-vpn list-accounts
-  ────────────────────────────────────────────────────────────────────────────
-  Enter a number [0-13]:
-```
-
-## OpenWrt routers
-
-To install on an OpenWrt router, see the [OpenWrt guide](docs/OPENWRT.md).
-
-## Docker
-
-The Linux core (the proxy and the web panel) is also a container image. A release tag `vX.Y.Z`, the same tag as the downloads above, publishes `ghcr.io/<owner>/<repository>:<version>`, plus the `v` form, the major and minor, and `latest`. The owner and repository are the GitHub repository that runs the workflow. The example uses the upstream name.
-
-```bash
-docker run -d --name arman-vpn --restart unless-stopped \
-  -p 10820:10820 -p 127.0.0.1:10810:10810 \
-  -v arman-vpn:/var/lib/arman-vpn \
-  ghcr.io/armanlife/arman-vpn-client:latest
-```
-
-The first start prints a panel login and a proxy login. Accounts and settings stay in the `arman-vpn` volume. See the [Docker guide](docs/DOCKER.md).
+To check that it works, visit an IP-lookup site while connected: it should show the country you chose. A DNS-leak test should show only Mozilla's resolvers.
 
 ## Known limitations
 
-<details>
-<summary>What Mozilla's servers do not carry</summary>
+Mozilla's servers carry only a limited set of ports:
 
-- **TCP:** ports 80, 443, 8080, and 8443 only. Other ports, such as mail (25, 465, 587, 993) and SSH (22), are refused. Git over SSH to GitHub is the exception: it goes through port 443 by itself.
-- **UDP:** ports 80, 443, 3478, 8080, 8443, and 49152-65534 only. Calls and games on other ports do not go through. Browsers and most apps work normally.
+- **TCP:** 80, 443, 8080, and 8443. Other ports, such as email (25, 465, 587, 993) and SSH (22), are refused. Git over SSH to GitHub is the exception: it goes through port 443 by itself.
+- **UDP:** 80, 443, 3478, 8080, 8443, and 49152-65534. Calls and games on other ports do not go through.
 
-</details>
+Also:
 
-## Special thanks
+- RyVPN needs a Firefox Account with VPN access; Mozilla's data limit for the account applies.
+- The tunnel is only as reliable as Mozilla's service; RyVPN adds no servers of its own.
 
-Our sincere thanks to **Mozilla** and **Fastly**. Mozilla has always stood for a free, open, and private internet, and Fastly's fast and reliable network reaches people all over the world. This project stands on their work, and we are deeply grateful for it. Neither is involved in this project; see the [disclaimer](#disclaimer).
+## Build from source
 
-## Acknowledgements
+You need Flutter (stable), Go (the version in [`core/go.mod`](core/go.mod)), the Android SDK with the NDK named in [`app/android/app/build.gradle.kts`](app/android/app/build.gradle.kts), a JDK 17, and `gomobile`.
 
-Arman VPN is built on the work of these open-source projects:
+```sh
+# The Go core, as an Android library.
+cd core
+gomobile bind -target=android -androidapi 24 -trimpath \
+  -o ../app/android/app/libs/core.aar ./mobile
+
+# The Android app.
+cd ../app
+flutter pub get
+flutter build apk --release
+
+# The Windows app (on Windows), its core, and the installer.
+flutter build windows --release
+cd ../core
+go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
+go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-core.exe ./cmd/ryvpn-core
+go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-tun.exe ./cmd/ryvpn-tun
+```
+
+The release workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml) does all of this, signs the APKs, and publishes them.
+
+## License
+
+RyVPN is free software under the **GNU General Public License, version 3**. See [LICENSE](LICENSE).
+
+## Credits
+
+RyVPN is a fork of [Arman VPN](https://github.com/armanlife/arman-vpn-client) by its own developer; thank you for the core, the tunnel, and the sign-in flow. It is built on the work of these open-source projects:
 
 - [Flutter](https://flutter.dev)
 - [Go](https://go.dev)
@@ -186,16 +115,11 @@ Arman VPN is built on the work of these open-source projects:
 - [uTLS](https://github.com/refraction-networking/utls)
 - [sing-tun](https://github.com/SagerNet/sing-tun)
 - [gVisor](https://gvisor.dev)
-- [Aether](https://github.com/CluvexStudio/Aether)
+- [Wintun](https://www.wintun.net)
 - [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
-- [Iran-v2ray-rules](https://github.com/Chocolate4U/Iran-v2ray-rules)
-- [v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat)
-- [iran-hosted-domains](https://github.com/bootmortis/iran-hosted-domains)
+- [flag-icons](https://github.com/lipis/flag-icons)
+- [Vazirmatn](https://github.com/rastikerdar/vazirmatn) and [Inter](https://github.com/rsms/inter), under the SIL Open Font License
 
-Thanks also to everyone who has contributed to this project, by reporting a problem, testing a build, sharing an idea, or helping other users.
+Mozilla and Fastly provide the service RyVPN connects to; neither is involved in this project.
 
-## Disclaimer
-
-This app is an independent, unofficial client, made and maintained by its own developer. It is not a Mozilla product: Mozilla did not make it, does not own, sponsor, or endorse it, and has no part in its development or support. Questions and problems about the app belong in this repository, not with Mozilla.
-
-You sign in with your own Mozilla account. The account's terms, data limit, and availability are set by Mozilla. Your password and sign-in tokens stay on your device.
+RyVPN uses the names "Firefox" and "Mozilla" only to describe what it connects to. It ships no Mozilla or Firefox logo or artwork.

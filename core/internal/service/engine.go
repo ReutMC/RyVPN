@@ -9,11 +9,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
-	"github.com/armanlife/arman-vpn-client/core/internal/serverlist"
-	"github.com/armanlife/arman-vpn-client/core/internal/warp"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/proxy"
+	"github.com/ReutMC/RyVPN/core/internal/serverlist"
+	"github.com/ReutMC/RyVPN/core/internal/warp"
 )
 
 // errNoAccounts reports that the service has no enabled account to use.

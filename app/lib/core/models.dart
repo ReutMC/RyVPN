@@ -340,7 +340,7 @@ abstract final class Failure {
   static const warp = 'warp';
 
   /// As [unreachable], on an internet that already goes through a VPN's
-  /// exit (another Firefox VPN), which lets only web ports through.
+  /// exit (another RyVPN), which lets only web ports through.
   static const insideVpn = 'inside_vpn';
   static const refused = 'refused';
 
@@ -358,7 +358,7 @@ abstract final class Failure {
 }
 
 /// The TUN mode's state (core/internal/service/tun.go): the TUN service
-/// (core/cmd/arman-vpn-tun) carries every app's traffic to the core.
+/// (core/cmd/ryvpn-tun) carries every app's traffic to the core.
 class TunState {
   TunState.fromJson(Map<String, Object?> j)
     : state = _str(j['state']),

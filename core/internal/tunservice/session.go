@@ -10,11 +10,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/egress"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/tun"
-	"github.com/armanlife/arman-vpn-client/core/internal/tunapi"
-	"github.com/armanlife/arman-vpn-client/core/internal/tunstack"
+	"github.com/ReutMC/RyVPN/core/internal/egress"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/tun"
+	"github.com/ReutMC/RyVPN/core/internal/tunapi"
+	"github.com/ReutMC/RyVPN/core/internal/tunstack"
 )
 
 // session is one core's TUN: the adapter, then its routes and stack and

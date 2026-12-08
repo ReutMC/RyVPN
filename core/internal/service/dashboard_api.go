@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/accounts"
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/netstate"
-	"github.com/armanlife/arman-vpn-client/core/internal/proxy"
-	"github.com/armanlife/arman-vpn-client/core/internal/serverlist"
-	"github.com/armanlife/arman-vpn-client/core/internal/update"
-	"github.com/armanlife/arman-vpn-client/core/internal/version"
+	"github.com/ReutMC/RyVPN/core/internal/accounts"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/netstate"
+	"github.com/ReutMC/RyVPN/core/internal/proxy"
+	"github.com/ReutMC/RyVPN/core/internal/serverlist"
+	"github.com/ReutMC/RyVPN/core/internal/update"
+	"github.com/ReutMC/RyVPN/core/internal/version"
 )
 
 type proxyView struct {

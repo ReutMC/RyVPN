@@ -18,13 +18,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/config"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/netstate"
-	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
-	"github.com/armanlife/arman-vpn-client/core/internal/service"
-	"github.com/armanlife/arman-vpn-client/core/internal/tun"
-	"github.com/armanlife/arman-vpn-client/core/internal/warp"
+	"github.com/ReutMC/RyVPN/core/internal/config"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/netstate"
+	"github.com/ReutMC/RyVPN/core/internal/securefile"
+	"github.com/ReutMC/RyVPN/core/internal/service"
+	"github.com/ReutMC/RyVPN/core/internal/tun"
+	"github.com/ReutMC/RyVPN/core/internal/warp"
 )
 
 var (

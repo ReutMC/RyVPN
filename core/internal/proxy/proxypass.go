@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/fxa"
-	"github.com/armanlife/arman-vpn-client/core/internal/guardian"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/fxa"
+	"github.com/ReutMC/RyVPN/core/internal/guardian"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
 )
 
 const (
@@ -80,7 +80,7 @@ func GuardianFailureHint(err error) string {
 	case errors.Is(err, guardian.ErrQuotaExceeded):
 		return "the account's monthly proxy quota is exhausted; wait for the quota reset"
 	case errors.Is(err, guardian.ErrNotEntitled):
-		return "the account is not entitled to the Firefox VPN proxy and activation did not grant access"
+		return "the account is not entitled to the RyVPN proxy and activation did not grant access"
 	}
 	return ""
 }

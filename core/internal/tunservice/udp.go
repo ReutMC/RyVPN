@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/egress"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/tun"
-	"github.com/armanlife/arman-vpn-client/core/internal/tunapi"
-	"github.com/armanlife/arman-vpn-client/core/internal/tunstack"
+	"github.com/ReutMC/RyVPN/core/internal/egress"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/tun"
+	"github.com/ReutMC/RyVPN/core/internal/tunapi"
+	"github.com/ReutMC/RyVPN/core/internal/tunstack"
 )
 
 // UDP in the TUN: a flow is one app port's packets. Its program may skip the

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/controlplane"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/controlplane"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
 )
 
 const (

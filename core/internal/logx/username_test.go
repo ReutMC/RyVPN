@@ -11,7 +11,7 @@ import (
 func TestUserNameHidden(t *testing.T) {
 	mask := newUserMask([]string{"Sam-Laptop", "Sam-Laptop", "a", ""})
 	for in, want := range map[string]string{
-		`data_dir=C:\Users\Sam-Laptop\AppData\Local\Programs\Firefox VPN Client\user-data`: `data_dir=C:\Users\****\AppData\Local\Programs\Firefox VPN Client\user-data`,
+		`data_dir=C:\Users\Sam-Laptop\AppData\Local\Programs\RyVPN Client\user-data`: `data_dir=C:\Users\****\AppData\Local\Programs\RyVPN Client\user-data`,
 		`path=C:/Users/Sam-Laptop/x and /home/Sam-Laptop/.config, /Users/Sam-Laptop`:       `path=C:/Users/****/x and /home/****/.config, /Users/****`,
 		`account Sam-Laptop signed in`: `account Sam-Laptop signed in`, // not a path
 		`C:\Users\a\x`:                 `C:\Users\a\x`,                 // too short to hide

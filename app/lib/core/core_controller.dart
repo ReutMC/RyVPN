@@ -61,6 +61,9 @@ class CoreController extends ChangeNotifier {
   CoreStatus? status;
   AccountList? accounts;
 
+  /// The server list, read when a screen asks for it ([loadLocations]).
+  LocationList? locations;
+
   /// Why the core cannot be reached; null while it answers.
   CoreUnavailable? unavailable;
 
@@ -192,6 +195,18 @@ class CoreController extends ChangeNotifier {
   });
 
   Future<void> restartProxy() => _act(() => _require().restartProxy());
+
+  /// Reads the server list again (the countries and their delays).
+  Future<void> loadLocations() async {
+    try {
+      locations = await _require().locations();
+      notifyListeners();
+    } on CoreUnavailable catch (e) {
+      _lost(e);
+      notifyListeners();
+      rethrow;
+    }
+  }
 
   /// Sets the system proxy mode: set (Windows uses the VPN) or clear.
   Future<void> setSystemProxy(String mode) => _act(() async {

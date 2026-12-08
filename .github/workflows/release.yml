@@ -1,0 +1,280 @@
+# A tag "v<version>" (the version in app/pubspec.yaml) builds the Android
+# APKs and the Windows installer and portable zip, and publishes them as a
+# GitHub release, each file under a stable name so that
+# releases/latest/download/<name> always fetches the newest one.
+# "Run workflow" builds and publishes a release for the current version.
+#
+# Secrets for the Android release key:
+#   ANDROID_KEYSTORE_BASE64    the .jks file, base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  its password
+#   ANDROID_KEY_ALIAS          the key's alias
+#   ANDROID_KEY_PASSWORD       the key's password
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.1
+  GOMOBILE_VERSION: v0.0.0-20260908204917-8b95e45f8d3e
+  WINTUN_VERSION: '0.14.1'
+  WINTUN_SHA256: e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: |
+          v="$(sed -n 's/^version:[[:space:]]*\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match app/pubspec.yaml ($v)"
+            exit 1
+          fi
+
+  android:
+    needs: version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: false
+      - name: NDK and gomobile
+        run: |
+          ndk="$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/android/app/build.gradle.kts)"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          go install "golang.org/x/mobile/cmd/gomobile@$GOMOBILE_VERSION" "golang.org/x/mobile/cmd/gobind@$GOMOBILE_VERSION"
+      - name: Release key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::the Android release key is missing: set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE" | base64 -d > app/android/release.jks
+          {
+            echo "storeFile=../release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > app/android/key.properties
+      - name: Build the core into an AAR
+        working-directory: core
+        run: |
+          v='${{ needs.version.outputs.version }}'
+          mkdir -p ../app/android/app/libs
+          gomobile bind -target=android -androidapi 24 -trimpath \
+            -ldflags "-s -w -X github.com/ReutMC/RyVPN/core/internal/version.Current=$v" \
+            -o ../app/android/app/libs/core.aar ./mobile
+      - name: Build the APKs
+        working-directory: app
+        run: |
+          v='${{ needs.version.outputs.version }}'
+          flutter pub get
+          flutter build apk --release --split-per-abi --dart-define=APP_VERSION=$v
+          flutter build apk --release --dart-define=APP_VERSION=$v
+          mkdir -p ../out
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ../out/RyVPN-Android-arm64-v8a.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ../out/RyVPN-Android-armeabi-v7a.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk ../out/RyVPN-Android-x86_64.apk
+          cp build/app/outputs/flutter-apk/app-release.apk ../out/RyVPN-Android-universal.apk
+      - name: Verify the APKs
+        run: |
+          build_tools="$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)"
+          for apk in out/*.apk; do
+            echo "== $apk"
+            "$build_tools/apksigner" verify --print-certs "$apk"
+            "$build_tools/aapt" dump badging "$apk" | head -5
+            "$build_tools/aapt" dump badging "$apk" | grep -q "package: name='app.ryvpn.client'" || {
+              echo "::error::$apk has the wrong package name"; exit 1; }
+          done
+      - name: Remove the key
+        if: always()
+        run: rm -f app/android/release.jks app/android/key.properties
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: out/*
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Inno Setup
+        run: choco upgrade innosetup -y --no-progress
+      - name: Build the Windows app
+        working-directory: app
+        run: |
+          $v = '${{ needs.version.outputs.version }}'
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { throw 'flutter pub get failed' }
+          flutter build windows --release --no-pub --dart-define=APP_VERSION=$v
+          if ($LASTEXITCODE -ne 0) { throw 'flutter build failed' }
+      - name: Build the core and the tunnel service
+        working-directory: core
+        run: |
+          $v = '${{ needs.version.outputs.version }}'
+          $env:APP_VERSION = $v
+          go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
+          if ($LASTEXITCODE -ne 0) { throw 'go generate failed' }
+          $flags = "-s -w -X github.com/ReutMC/RyVPN/core/internal/version.Current=$v"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\core" | Out-Null
+          go build -trimpath -ldflags $flags -o "$env:RUNNER_TEMP\core\ryvpn-core.exe" ./cmd/ryvpn-core
+          if ($LASTEXITCODE -ne 0) { throw 'the core did not build' }
+          go build -trimpath -ldflags $flags -o "$env:RUNNER_TEMP\core\ryvpn-tun.exe" ./cmd/ryvpn-tun
+          if ($LASTEXITCODE -ne 0) { throw 'the tunnel service did not build' }
+      - name: Wintun
+        run: |
+          $dir = "$env:RUNNER_TEMP\wintun"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Invoke-WebRequest "https://www.wintun.net/builds/wintun-$env:WINTUN_VERSION.zip" -OutFile "$dir\wintun.zip"
+          Expand-Archive "$dir\wintun.zip" -DestinationPath $dir -Force
+          $dll = "$dir\wintun\bin\amd64\wintun.dll"
+          $hash = (Get-FileHash $dll -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:WINTUN_SHA256) { throw "wintun.dll checksum $hash is not $env:WINTUN_SHA256" }
+          Copy-Item $dll "$env:RUNNER_TEMP\core\wintun.dll" -Force
+      - name: The installer and the portable zip
+        shell: pwsh
+        run: |
+          $v = '${{ needs.version.outputs.version }}'
+          $stage = "$env:RUNNER_TEMP\stage\RyVPN"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "app\build\windows\x64\runner\Release\*" $stage -Recurse -Force
+          Copy-Item "$env:RUNNER_TEMP\core" "$stage\core" -Recurse -Force
+          $zip = "$env:RUNNER_TEMP\out\RyVPN-Windows-x64.zip"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\out" | Out-Null
+          Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal -Force
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
+          & $iscc /Q "/DAppVersion=$v" "/DSourceDir=$stage" "/DOutputDir=$env:RUNNER_TEMP\out" "/DOutputName=RyVPN-Windows-Setup-x64" "app\windows\installer\ryvpn.iss"
+          if ($LASTEXITCODE -ne 0) { throw 'the installer did not build' }
+          Get-ChildItem "$env:RUNNER_TEMP\out" | ForEach-Object { Write-Host ("Built {0} ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, android, windows]
+    if: startsWith(github.ref, 'refs/tags/v') && !failure() && !cancelled()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Checksums
+        working-directory: release
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          printf '# RyVPN version: %s\n' "${GITHUB_REF_NAME#v}" >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Release notes
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          cat > notes.md <<EOF
+          # RyVPN $v
+
+          **English** · [فارسی](#فارسی)
+
+          A minimal, unofficial client for Mozilla's Firefox VPN, for Android and Windows. Sign in with your Firefox Account, choose a country, and connect.
+
+          **Unofficial:** RyVPN is not made, owned, sponsored, or endorsed by Mozilla, and is not affiliated with Mozilla. You sign in with your own Firefox Account; Mozilla's terms and data limits apply.
+
+          ## Downloads
+
+          | System | File |
+          | --- | --- |
+          | Android (every phone) | \`RyVPN-Android-universal.apk\` |
+          | Android (most phones) | \`RyVPN-Android-arm64-v8a.apk\` |
+          | Android (older phones) | \`RyVPN-Android-armeabi-v7a.apk\` |
+          | Android (x86_64) | \`RyVPN-Android-x86_64.apk\` |
+          | Windows installer | \`RyVPN-Windows-Setup-x64.exe\` |
+          | Windows portable | \`RyVPN-Windows-x64.zip\` |
+
+          Check a download with \`SHA256SUMS.txt\`.
+
+          ## Known limits
+
+          Mozilla's servers carry only TCP 80, 443, 8080, and 8443, and a limited set of UDP ports. Other ports, such as email and SSH, do not go through.
+
+          ## Verify
+
+          \`sha256sum -c SHA256SUMS.txt\`
+
+          ---
+
+          # فارسی
+
+          یک کلاینت کوچک و غیررسمی برای Firefox VPN موزیلا، برای اندروید و ویندوز. با حساب فایرفاکس خود وارد شوید، یک کشور انتخاب کنید و متصل شوید.
+
+          **غیررسمی:** RyVPN را موزیلا نساخته، مالک آن نیست و از آن پشتیبانی نمی‌کند. شما با حساب فایرفاکس خود وارد می‌شوید؛ شرایط و محدودیت داده‌ای موزیلا اعمال می‌شود.
+
+          ## دانلودها
+
+          | سیستم | فایل |
+          | --- | --- |
+          | اندروید (همه گوشی‌ها) | \`RyVPN-Android-universal.apk\` |
+          | اندروید (بیشتر گوشی‌ها) | \`RyVPN-Android-arm64-v8a.apk\` |
+          | اندروید (گوشی‌های قدیمی‌تر) | \`RyVPN-Android-armeabi-v7a.apk\` |
+          | اندروید (x86_64) | \`RyVPN-Android-x86_64.apk\` |
+          | نصب‌کننده ویندوز | \`RyVPN-Windows-Setup-x64.exe\` |
+          | ویندوز بدون نصب | \`RyVPN-Windows-x64.zip\` |
+
+          صحت فایل را با \`SHA256SUMS.txt\` بررسی کنید.
+
+          ## محدودیت‌ها
+
+          سرورهای موزیلا فقط TCP روی پورت‌های 80، 443، 8080 و 8443 و شماری محدود از پورت‌های UDP را عبور می‌دهند. سایر پورت‌ها، مثل ایمیل و SSH، عبور نمی‌کنند.
+          EOF
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release
+        run: |
+          gh release create "$GITHUB_REF_NAME" * \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "RyVPN ${{ needs.version.outputs.version }}" \
+            --notes-file ../notes.md

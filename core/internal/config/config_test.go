@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/routing"
+	"github.com/ReutMC/RyVPN/core/internal/routing"
 )
 
 func TestLoadCreatesDefaultConfig(t *testing.T) {
@@ -60,9 +60,9 @@ func TestLoadKeepsDefaultsForOmittedFields(t *testing.T) {
 	}
 }
 
-// A relay set before network.api_relay_enabled existed stays in use; one
-// turned off keeps its address.
-func TestRelayEnabledByDefault(t *testing.T) {
+// RyVPN never uses a relay by default; the address stays and the switch
+// is off until the user turns it on.
+func TestRelayDisabledByDefault(t *testing.T) {
 	path := filepath.Join(t.TempDir(), FileName)
 	if err := os.WriteFile(path, []byte(`{"network":{"api_relay":"https://relay.example/"}}`), 0o600); err != nil {
 		t.Fatal(err)
@@ -71,8 +71,12 @@ func TestRelayEnabledByDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if cfg.Network.APIRelayInUse() != "" || cfg.Network.APIRelay != "https://relay.example/" {
+		t.Fatalf("a relay stays off by default: %+v", cfg.Network)
+	}
+	cfg.Network.APIRelayEnabled = true
 	if cfg.Network.APIRelayInUse() != "https://relay.example/" {
-		t.Fatalf("a relay without the switch must stay in use: %+v", cfg.Network)
+		t.Fatalf("turned on: %+v", cfg.Network)
 	}
 	cfg.Network.APIRelayEnabled = false
 	if cfg.Network.APIRelayInUse() != "" || cfg.Network.APIRelay == "" {
@@ -89,8 +93,8 @@ func TestSharedRelayDefaultDoesNotInheritDisabledPersonalRelay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Network.APIRelayEnabled || !cfg.Network.SharedRelayInUse() {
-		t.Fatal("an old disabled personal relay disabled the new shared relay default")
+	if cfg.Network.APIRelayEnabled || cfg.Network.SharedRelayInUse() {
+		t.Fatal("no relay is on by default")
 	}
 	cfg.Network.SharedRelayEnabled = false
 	if err := Save(path, cfg); err != nil {
@@ -309,11 +313,11 @@ func TestTunProgramsAreFileNames(t *testing.T) {
 	}
 }
 
-// Routing defaults to the Iran region with its preset rules in the Direct
-// list and the Chocolate4U lists; an explicit empty region means none.
+// Routing is off: every connection goes through the VPN. The lists stay
+// for a user who turns it on.
 func TestRoutingRegionDefaultsAndValues(t *testing.T) {
 	cfg := Default()
-	if cfg.Routing.Enabled || cfg.Routing.Region != "ir" || strings.Join(cfg.Routing.Direct, " ") != "geosite:ir ext:iran.dat:ir geoip:ir geoip:private" {
+	if cfg.Routing.Enabled || cfg.Routing.Region != "" || len(cfg.Routing.Direct) != 0 {
 		t.Fatalf("routing defaults: %+v", cfg.Routing)
 	}
 	for _, u := range []string{cfg.Routing.GeoSiteURL, cfg.Routing.GeoIPURL} {
@@ -376,13 +380,13 @@ func TestDefaultDataDirFollowsTheApp(t *testing.T) {
 		t.Fatalf("alone: %s", got)
 	}
 	// Beside the desktop app on Windows: user-data beside both.
-	files["arman-vpn.exe"] = true
+	files["ryvpn.exe"] = true
 	if got := defaultDataDirFor(dir, "windows", getenv, exists); got != filepath.Join(dir, "user-data") {
 		t.Fatalf("beside the app on Windows: %s", got)
 	}
 	// On macOS: the app's folder in the user's data location.
-	files["Arman VPN"] = true
-	if got := defaultDataDirFor(dir, "darwin", getenv, exists); got != filepath.Join("/home/u", "Library", "Application Support", "Arman VPN") {
+	files["RyVPN"] = true
+	if got := defaultDataDirFor(dir, "darwin", getenv, exists); got != filepath.Join("/home/u", "Library", "Application Support", "RyVPN") {
 		t.Fatalf("beside the app on macOS: %s", got)
 	}
 	// A portable app keeps user-data beside it.
@@ -396,12 +400,12 @@ func TestAppDir(t *testing.T) {
 	// Files by their full path, so the parent folder counts.
 	files := map[string]bool{}
 	exists := func(p string) bool { return files[p] }
-	app := filepath.Join("opt", "Arman VPN")
+	app := filepath.Join("opt", "RyVPN")
 	core := filepath.Join(app, "core")
 	if got := appDir(app, exists); got != "" {
 		t.Fatalf("a core on its own belongs to %q", got)
 	}
-	for _, name := range []string{"arman-vpn.exe", "arman-vpn", "Arman VPN"} {
+	for _, name := range []string{"ryvpn.exe", "ryvpn", "RyVPN"} {
 		files = map[string]bool{filepath.Join(app, name): true}
 		if got := appDir(app, exists); got != app {
 			t.Fatalf("beside %s: %q", name, got)
@@ -412,7 +416,7 @@ func TestAppDir(t *testing.T) {
 		}
 	}
 	// The parent counts only from a folder named core.
-	files = map[string]bool{filepath.Join(app, "arman-vpn.exe"): true}
+	files = map[string]bool{filepath.Join(app, "ryvpn.exe"): true}
 	if got := appDir(filepath.Join(app, "tools"), exists); got != "" {
 		t.Fatalf("a core in another folder belongs to %q", got)
 	}
@@ -631,8 +635,8 @@ func TestResetConnection(t *testing.T) {
 	if got.Proxy.Transport != "h2" || got.Proxy.IPVersion != "auto" {
 		t.Fatalf("proxy: %+v", got.Proxy)
 	}
-	if got.Network.HelloSplit != def.Network.HelloSplit || !got.Network.SharedRelayEnabled ||
-		!got.Network.WarpEnabled || got.Network.WarpAlways || got.Network.Edge != "" {
+	if got.Network.HelloSplit != def.Network.HelloSplit || got.Network.SharedRelayEnabled ||
+		got.Network.WarpEnabled || got.Network.WarpAlways || got.Network.Edge != "" {
 		t.Fatalf("network: %+v", got.Network)
 	}
 	if got.Network.APIRelay != "https://relay.example/" || got.Network.APIRelayEnabled ||

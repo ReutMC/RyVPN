@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"net"
 	"net/netip"
 	"net/url"
@@ -21,11 +20,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/guardian"
-	"github.com/armanlife/arman-vpn-client/core/internal/hellosplit"
-	"github.com/armanlife/arman-vpn-client/core/internal/resolver"
-	"github.com/armanlife/arman-vpn-client/core/internal/routing"
-	"github.com/armanlife/arman-vpn-client/core/internal/securefile"
+	"github.com/ReutMC/RyVPN/core/internal/guardian"
+	"github.com/ReutMC/RyVPN/core/internal/hellosplit"
+	"github.com/ReutMC/RyVPN/core/internal/resolver"
+	"github.com/ReutMC/RyVPN/core/internal/routing"
+	"github.com/ReutMC/RyVPN/core/internal/securefile"
 )
 
 // CurrentVersion is the config schema version written by this build.
@@ -152,7 +151,7 @@ func CleanTunPrograms(programs []TunProgram) []TunProgram {
 //	clear  turn the system proxy off, once when chosen (a setting this
 //	       program made is restored first)
 //	tun    leave the setting alone (restoring this program's) and send every
-//	       app's TCP through the TUN service (cmd/arman-vpn-tun) while the
+//	       app's TCP through the TUN service (cmd/ryvpn-tun) while the
 //	       proxy is on; only the desktop app's core does it
 type SystemProxy struct {
 	Mode string `json:"mode"`
@@ -408,13 +407,11 @@ func Default() Config {
 			Enabled: true,
 			Listen:  DefaultDashboardListen,
 		},
+		// RyVPN talks to Mozilla and to nothing else: no relays, no
+		// WARP, and no routing lists.
 		Network: Network{
-			APIRelayEnabled:    true,
-			SharedRelayEnabled: true,
-			APIRelayECH:        RelayECHOn,
-			GuardianEndpoint:   guardian.DefaultEndpoint,
-			HelloSplit:         hellosplit.Auto,
-			WarpEnabled:        true,
+			GuardianEndpoint: guardian.DefaultEndpoint,
+			HelloSplit:       hellosplit.Auto,
 		},
 		DNS: DNS{
 			Servers:          append([]string(nil), DefaultDNSServers...),
@@ -425,10 +422,10 @@ func Default() Config {
 		SystemProxy: SystemProxy{Mode: SystemProxyClear},
 		Tun:         Tun{Programs: []TunProgram{}},
 		Routing: Routing{
-			Region:         routing.RegionIran,
-			Direct:         routing.RegionRules(routing.RegionIran),
+			Region:         "",
+			Direct:         []string{},
 			Block:          []string{},
-			Warp:           append([]string(nil), DefaultWarpRules...),
+			Warp:           []string{},
 			GeoSiteURL:     routing.DefaultGeoSiteURL,
 			GeoIPURL:       routing.DefaultGeoIPURL,
 			UpdateInterval: Duration(DefaultRoutingUpdateInterval),
@@ -954,14 +951,14 @@ const DataDirName = "user-data"
 // (inside the macOS bundle). A core started from either place uses the
 // app's data folder, so it sees the app's accounts and settings.
 const (
-	AppFolder      = "Arman VPN"
+	AppFolder      = "RyVPN"
 	PortableMarker = "portable"
 	CoreFolder     = "core"
 )
 
 // appExecutables are the desktop app's executables: Windows, Linux, and
-// macOS (inside Arman VPN.app/Contents/MacOS).
-var appExecutables = []string{"arman-vpn.exe", "arman-vpn", "Arman VPN"}
+// macOS (inside RyVPN.app/Contents/MacOS).
+var appExecutables = []string{"ryvpn.exe", "ryvpn", "RyVPN"}
 
 // DefaultDataDir returns the data folder: DataDirName next to the running
 // executable (symlinks resolved, so a linked binary still uses its real
@@ -972,32 +969,7 @@ func DefaultDataDir() (string, error) {
 		return "", err
 	}
 	data := defaultDataDirFor(dir, runtime.GOOS, os.Getenv, fileExists)
-	MoveLegacyDataDir(data)
 	return data, nil
-}
-
-// The app's data folder on macOS and Linux before 1.0.9, when the program
-// was called Firefox VPN: beside the new one, by its new name.
-var legacyDataFolders = map[string]string{AppFolder: "Firefox VPN Client", linuxDataFolder: "firefox-vpn-client"}
-
-// MoveLegacyDataDir moves the app's data folder of a version before 1.0.9
-// to dir, the app's data folder now, when the old one exists and the new
-// one does not yet (the app does the same: app/lib/core/core_api.dart).
-// Other folders (Windows' and a portable copy's user-data beside the app)
-// keep their name.
-func MoveLegacyDataDir(dir string) {
-	old, ok := legacyDataFolders[filepath.Base(dir)]
-	if !ok {
-		return
-	}
-	legacy := filepath.Join(filepath.Dir(dir), old)
-	if _, err := os.Lstat(dir); !errors.Is(err, fs.ErrNotExist) {
-		return
-	}
-	if info, err := os.Lstat(legacy); err != nil || !info.IsDir() {
-		return
-	}
-	_ = os.Rename(legacy, dir)
 }
 
 // ProgramDir is the program's folder: the desktop app's when this core
@@ -1074,7 +1046,7 @@ func defaultDataDirFor(exeDir, goos string, getenv func(string) string, exists f
 }
 
 // linuxDataFolder is the app's data folder on Linux, in XDG_DATA_HOME.
-const linuxDataFolder = "arman-vpn"
+const linuxDataFolder = "ryvpn"
 
 // CheckWritable verifies that dir can be created and written, so a
 // read-only installation folder fails with a clear message at startup.

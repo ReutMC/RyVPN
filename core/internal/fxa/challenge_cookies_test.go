@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/controlplane"
+	"github.com/ReutMC/RyVPN/core/internal/controlplane"
 )
 
 func TestChallengeCookiesReachAlternateOAuthWithoutOtherHosts(t *testing.T) {

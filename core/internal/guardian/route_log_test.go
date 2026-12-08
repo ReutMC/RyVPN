@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
 )
 
 // The same route as the last time is not told again at Info; another is.

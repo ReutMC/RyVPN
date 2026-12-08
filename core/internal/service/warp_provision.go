@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/armanlife/arman-vpn-client/core/internal/evasion"
-	"github.com/armanlife/arman-vpn-client/core/internal/logx"
-	"github.com/armanlife/arman-vpn-client/core/internal/warp"
+	"github.com/ReutMC/RyVPN/core/internal/evasion"
+	"github.com/ReutMC/RyVPN/core/internal/logx"
+	"github.com/ReutMC/RyVPN/core/internal/warp"
 )
 
 // The WARP engine may be readied ahead of time, while Mozilla works, when
