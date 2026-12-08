@@ -30,6 +30,8 @@ It is built on the open-source [Arman VPN](https://github.com/armanlife/arman-vp
 ## Screenshots
 
 <p align="center">
+<img src="docs/screenshots/login.png" width="260" alt="Signing in with a Firefox Account">
+&nbsp;
 <img src="docs/screenshots/home-dark.png" width="260" alt="The home screen">
 &nbsp;
 <img src="docs/screenshots/countries.png" width="260" alt="Choosing a country">

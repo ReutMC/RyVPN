@@ -28,18 +28,22 @@ class _FakeApi extends CoreApi {
   @override
   Future<CoreStatus> status() async => CoreStatus.fromJson(_status);
 
+  bool _empty = false;
+
   @override
   Future<AccountList> accounts() async => AccountList.fromJson({
-    'accounts': [
-      {
-        'id': 'a1',
-        'name': 'Firefox',
-        'email': 'person@example.com',
-        'status': 'ready',
-        'enabled': true,
-        'active': true,
-      },
-    ],
+    'accounts': _empty
+        ? []
+        : [
+            {
+              'id': 'a1',
+              'name': 'Firefox',
+              'email': 'person@example.com',
+              'status': 'ready',
+              'enabled': true,
+              'active': true,
+            },
+          ],
   });
 
   @override
@@ -92,8 +96,8 @@ Future<void> _fonts() async {
   await icons.load();
 }
 
-Future<CoreController> _core() async {
-  final api = _FakeApi();
+Future<CoreController> _core({bool empty = false}) async {
+  final api = _FakeApi().._empty = empty;
   final core = CoreController(() async => api)..start();
   await core.refresh(accountsToo: true);
   await core.loadLocations();
@@ -103,6 +107,23 @@ Future<CoreController> _core() async {
 void main() {
   final on = Platform.environment.containsKey('RYVPN_SCREENSHOTS');
   setUpAll(_fonts);
+
+  testWidgets('login', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final core = await _core(empty: true);
+    await tester.pumpWidget(RyApp(core: core, settings: AppSettings()));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await expectLater(
+      find.byType(RyApp),
+      matchesGoldenFile('../docs/screenshots/login.png'),
+    );
+    core.stopPolling();
+  }, skip: !on);
 
   testWidgets('home', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);

@@ -30,6 +30,8 @@ RyVPN یک کلاینت بسیار کوچک برای Firefox VPN موزیلا ا
 ## تصاویر
 
 <p align="center">
+<img src="docs/screenshots/login.png" width="260" alt="ورود با حساب فایرفاکس">
+&nbsp;
 <img src="docs/screenshots/home-dark.png" width="260" alt="صفحه اصلی">
 &nbsp;
 <img src="docs/screenshots/countries.png" width="260" alt="انتخاب کشور">
