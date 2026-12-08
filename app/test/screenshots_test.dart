@@ -67,7 +67,6 @@ const _status = {
 const _locations = {
   'locations': [
     {'code': 'de', 'name': 'Germany', 'ping_ms': 55},
-    {'code': 'de', 'name': 'Germany', 'ping_ms': 55},
     {'code': 'nl', 'name': 'Netherlands', 'ping_ms': 61},
     {'code': 'us', 'name': 'United States', 'ping_ms': 120},
   ],
