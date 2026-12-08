@@ -41,6 +41,11 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    // The countries for the chip's latency and the picker. Errors are
+    // left to the picker, which tries again when it opens.
+    unawaited(
+      core.loadLocations().then((_){}, onError: (_){}),
+    );
   }
 
   void _tick() {
@@ -109,6 +114,16 @@ class _HomePageState extends State<HomePage> {
     final country = status?.selection ?? '';
     final countryName = status?.selectionName ?? '';
     final showTimer = connected && _elapsed > Duration.zero;
+    // A TUN that is not on while the mode is set leaves the connection
+    // unexplained (the proxy tests through itself); its reason shows
+    // here, ahead of the ordinary hints.
+    final tunnelProblem = status == null ? null : tunProblem(l, status);
+    final hint = tunnelProblem ??
+        (connected
+            ? l.connectedHint(_countryName(l, country, countryName))
+            : connecting
+            ? l.connectingHint
+            : l.tagline);
 
     return Scaffold(
       body: SafeArea(
@@ -159,14 +174,12 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 4),
             Text(
-              connected
-                  ? l.connectedHint(_countryName(l, country, countryName))
-                  : connecting
-                  ? l.connectingHint
-                  : l.tagline,
+              hint,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: RyColors.muted(Theme.of(context).brightness),
+                color: tunnelProblem == null
+                    ? RyColors.muted(Theme.of(context).brightness)
+                    : RyColors.error,
               ),
             ),
             const SizedBox(height: 32),
