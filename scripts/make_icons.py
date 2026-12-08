@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Renders RyVPN's icons from the app's symbol.
 
-The mark is a white lightning bolt with round-joined corners on a
-turquoise gradient tile. From it: Android's adaptive icon (background,
-foreground, and monochrome layers), the legacy launcher PNGs, the Windows
-multi-size .ico, the Windows runner's icon, and the app's logo PNG.
+The mark is a white lightning bolt on a cyan-to-blue gradient tile. From
+it: Android's adaptive icon (background, foreground, and monochrome
+layers), the legacy launcher PNGs, the Windows multi-size .ico, the
+Windows runner's icon, and the app's logo PNG.
 """
 import os
 import struct
@@ -20,22 +20,36 @@ TMP = "/tmp/ryvpn-icons"
 os.makedirs(TMP, exist_ok=True)
 
 # The app's mark, authored as SVG (assets/logo.svg): the tile and the bolt.
-# The adaptive icon's layers are derived from the same path.
+# The adaptive icon's layers are derived from the same paths.
 LOGO_SVG = os.path.join(APP, "assets/logo.svg")
 
-# The adaptive icon's foreground: the bolt alone, inside the 66/108 safe
-# zone, on a transparent 108 dp canvas.
-FG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 108 108">
-  <path d="M58 27 L33 58 L48 58 L45 81 L73 50 L57 50 Z"
-        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5"
-        stroke-linejoin="round" stroke-linecap="round"/>
+# The bolt's outline, as measured from the source picture (the tile is a
+# 100x100 box; the bolt spans about 42% of its width), the same path as
+# assets/logo.svg draws.
+BOLT = ("M52 15.6 L64.9 15.7 L65.8 16.5 L65.8 18.5 L56.4 37.9 "
+        "L71.7 38.3 L72.7 39.2 L72.7 40.4 L39 80.1 L36.7 82 "
+        "L35.3 81.4 L35.3 79.9 L45.3 52.6 L32.4 52.5 L31.2 51.1 "
+        "L31.6 49.1 L49.8 16.7 Z")
+
+# The adaptive icon's foreground: the bolt alone, centred on the 108 dp
+# canvas inside the 66 dp safe zone, on a transparent background.
+FG_SVG = f"""<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 108 108">
+  <g transform="translate(7.06 9.9) scale(0.9036)">
+    <path d="{BOLT}"
+          fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"
+          stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
 </svg>"""
 
+# The adaptive icon's background: the tile's gradient, full-bleed.
 BG_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 108 108">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#19D3E3"/>
-      <stop offset="1" stop-color="#0A8FA3"/>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#44EDD2"/>
+      <stop offset="0.25" stop-color="#18DCD0"/>
+      <stop offset="0.5" stop-color="#03C3C8"/>
+      <stop offset="0.75" stop-color="#02AABF"/>
+      <stop offset="1" stop-color="#0290B6"/>
     </linearGradient>
   </defs>
   <rect width="108" height="108" fill="url(#g)"/>
