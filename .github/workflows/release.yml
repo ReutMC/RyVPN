@@ -271,10 +271,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The two builds only; the icons artifact is a directory tree for
+      # the build jobs, and sha256sum below takes files only.
       - uses: actions/download-artifact@v8
         with:
+          name: android
           path: release
-          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: release
       - name: Checksums
         working-directory: release
         run: |
