@@ -1,6 +1,6 @@
 # Architecture and Source Map
 
-Read this for code ownership and call paths. See [sessions](SESSIONS.md) for concurrency, [authentication](AUTHENTICATION.md) for credentials, [multi-account mode](MULTI-ACCOUNT.md) for account failover, [dashboard](DASHBOARD.md) for the web interface, and [configuration](CONFIGURATION.md) for state contracts.
+Read this for code ownership and call paths. See [sessions](ARCHITECTURE.md) for concurrency, [authentication](AUTHENTICATION.md) for credentials, [multi-account mode](CONFIGURATION.md) for account failover, [dashboard](CONFIGURATION.md) for the web interface, and [configuration](CONFIGURATION.md) for state contracts.
 
 ## Packages and dependencies
 

@@ -70,6 +70,7 @@ const _locations = {
 };
 
 Future<void> _fonts() async {
+  if (!Platform.environment.containsKey('RYVPN_SCREENSHOTS')) return;
   for (final entry in const {
     'Inter': 'assets/fonts/Inter',
     'Vazirmatn': 'assets/fonts',

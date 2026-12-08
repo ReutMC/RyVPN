@@ -10,13 +10,12 @@ The current source and nearby tests are authoritative. These guides explain exis
 | --- | --- | --- |
 | First development task | [Development workflow](DEVELOPMENT.md), [architecture](ARCHITECTURE.md) | `go.mod` and the affected source file |
 | Login, OAuth, Guardian, quota | [Authentication](AUTHENTICATION.md) | `internal/fxa`, `internal/guardian`, `internal/proxy/proxypass.go` |
-| Multi-account mode, config.json, data folder | [Multi-account mode](MULTI-ACCOUNT.md) | `internal/accounts`, `internal/config`, `internal/proxy/accounts.go`, `internal/service/daemon.go` |
-| Web dashboard, API, sign-in steps | [Dashboard](DASHBOARD.md) | `cmd/ryvpn-core`: `dashboard.go`, `dashboard_api.go`, `signin_flow.go`, `web/` |
-| SOCKS, H2/H3, renewal, pool, concurrency | [Sessions and transports](SESSIONS.md) | `cmd/ryvpn-core`: `socks.go`, `upstream_h2.go`, `pool.go`, `controller.go`, `renewal.go` |
+| Accounts and config.json | [Configuration and state](CONFIGURATION.md) | `internal/accounts`, `internal/config`, `internal/service/daemon.go` |
+| The local API, sign-in steps | [Configuration and state](CONFIGURATION.md) | `cmd/ryvpn-core`: `dashboard.go`, `dashboard_api.go`, `signin_flow.go` |
+| SOCKS, H2/H3, renewal, pool | [Architecture](ARCHITECTURE.md) | `cmd/ryvpn-core`: `socks.go`, `upstream_h2.go`, `pool.go`, `controller.go`, `renewal.go` |
 | Settings, server selection, data-folder files | [Configuration and state](CONFIGURATION.md) | `internal/config`, `proxy.ResolveWithStateAndCountry`, state helpers |
 | Implement a behavior change | [Change guide](CHANGE-GUIDE.md) | The matching source/test row |
 | Operate or troubleshoot the proxy | [Operator guide](OPERATOR.md) | Dashboard, `-help`, installer as applicable |
-| Tray icon, status screen, notifications | [Operator guide](OPERATOR.md), [change guide](CHANGE-GUIDE.md) | `internal/desktop`: `tray.go`, `console_ui.go`, `platform_*.go`; `internal/service/client.go` |
 | TUN mode | [Operator guide](OPERATOR.md#tun-mode), [change guide](CHANGE-GUIDE.md#change-the-tun-mode) | `internal/desktop/tun.go`, `internal/service/tun.go`, `internal/tunservice`, `internal/tunstack`, `internal/wfp`, `internal/egress`, `internal/tunapi`, `cmd/ryvpn-tun` |
 | The app's updates | [Operator guide](OPERATOR.md#app-updates), [change guide](CHANGE-GUIDE.md#change-the-apps-updates) | `internal/update`, `internal/service/update.go`, `internal/signing`, `tools/sign` |
 
@@ -25,10 +24,10 @@ The current source and nearby tests are authoritative. These guides explain exis
 | File | Owns |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Package/file map, service lifecycle, data/control boundaries, key interfaces |
-| [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md) | Accounts, failover rules, config field reference, data folder |
-| [DASHBOARD.md](DASHBOARD.md) | Dashboard pages, API, login, and request security |
+| [CONFIGURATION.md](CONFIGURATION.md) | Accounts, failover rules, config field reference, data folder |
+| [CONFIGURATION.md](CONFIGURATION.md) | Dashboard pages, API, login, and request security |
 | [AUTHENTICATION.md](AUTHENTICATION.md) | Credential lifetimes, sign-in flow, renewal, quota and challenge handling |
-| [SESSIONS.md](SESSIONS.md) | Session admission/draining, locks, pooling, failure handling, stream forwarding |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Session admission/draining, locks, pooling, failure handling, stream forwarding |
 | [CONFIGURATION.md](CONFIGURATION.md) | Data-folder files, selection rules, status and persisted-state contracts |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Local setup, edit loop, builds, completion expectations |
 | [CHANGE-GUIDE.md](CHANGE-GUIDE.md) | Concrete change recipes, review checks, documentation maintenance |

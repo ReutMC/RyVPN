@@ -1,6 +1,6 @@
 # Development Workflow
 
-Choose a reading path from the [documentation index](README.md). The deeper references are [architecture](ARCHITECTURE.md), [authentication](AUTHENTICATION.md), [sessions](SESSIONS.md), and [configuration/state](CONFIGURATION.md).
+Choose a reading path from the [documentation index](README.md). The deeper references are [architecture](ARCHITECTURE.md), [authentication](AUTHENTICATION.md), [sessions](ARCHITECTURE.md), and [configuration/state](CONFIGURATION.md).
 
 ## Establish the workspace
 
@@ -15,7 +15,7 @@ rg -n 'RunRenewalLoop|adoptPass|updateCurrentSessionToken' internal/proxy
 rg -n '^func TestProxyController' cmd/ryvpn-core
 ```
 
-There is no generated-code step and no frontend build: the dashboard's plain HTML, CSS, and JavaScript in `internal/service/web/` are embedded with `go:embed`, so any dashboard change requires rebuilding the executable. See [DASHBOARD.md](DASHBOARD.md).
+There is no generated-code step and no frontend build: the dashboard's plain HTML, CSS, and JavaScript in `internal/service/web/` are embedded with `go:embed`, so any dashboard change requires rebuilding the executable. See [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Toolchain and dependencies
 

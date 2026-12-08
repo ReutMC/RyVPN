@@ -6,7 +6,7 @@ Use this guide after the [development workflow](DEVELOPMENT.md). It maps common 
 
 1. Translate the request into an observable before/after behavior.
 2. Find the owning source and nearest tests with the [architecture map](ARCHITECTURE.md).
-3. Read the relevant [authentication](AUTHENTICATION.md), [session](SESSIONS.md), [multi-account](MULTI-ACCOUNT.md), [dashboard](DASHBOARD.md), or [configuration](CONFIGURATION.md) contract.
+3. Read the relevant [authentication](AUTHENTICATION.md), [session](ARCHITECTURE.md), [multi-account](CONFIGURATION.md), [dashboard](CONFIGURATION.md), or [configuration](CONFIGURATION.md) contract.
 4. Identify which resources, callers, stored fields, and dashboard views can be affected.
 5. Implement the scoped behavior and verify it with the tests.
 6. Update the owning document and report the result with its limits.
@@ -29,7 +29,7 @@ Settings live in `config.Config` ([internal/config](../internal/config/config.go
 | Apply | `Daemon.updateSettings`: live (like the threshold or log level) or engine restart (compare in `settingsChange`) |
 | Use | `startEngine` or the component that reads it |
 | Dashboard | An input in `web/index.html` with `name="section.field"`; durations, integers, and floats are listed in `app.js` |
-| Documentation | Field table in [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md), [CONFIGURATION.md](CONFIGURATION.md) when it changes a contract |
+| Documentation | Field table in [CONFIGURATION.md](CONFIGURATION.md), [CONFIGURATION.md](CONFIGURATION.md) when it changes a contract |
 | Tests | `config_test.go` for defaults/validation, `TestDashboardSettingsValidateAndApply` for apply behavior |
 
 Do not add command-line flags for settings; flags are reserved for the data folder and one-shot commands.
@@ -38,11 +38,11 @@ Do not add command-line flags for settings; flags are reserved for the data fold
 
 Start with `serverlist.Fetch`, `serverlist.Filter`, and the record models in [internal/serverlist](../internal/serverlist/serverlist.go), then inspect `ConnectCandidates`, `ResolveWithStateAndCountry`, `selectProxyCandidate`, `locationMatcher`, `LocationCandidates`, the selection load/save helpers ([internal/proxy/selection.go](../internal/proxy/selection.go)), the server failover ([internal/proxy/failover.go](../internal/proxy/failover.go); `failOver` and `dialSession` in the controller), and `connectEngine` and `reconnectEngine` ([internal/service/engine.go](../internal/service/engine.go)). The dashboard's location list comes from `handleLocations`.
 
-Preserve exact-server versus country exclusivity, deterministic city order, best-effort saved hostname reuse, country mismatch handling, and the failover's limits: only the server's own failures count, a failover stays in the location, and a server set by hand never moves ([SESSIONS.md](SESSIONS.md#server-failover)). Use `TestResolveProxy*`, `TestSelectProxyCandidate*`, `TestFilter*`, the failover tests in `failover_test.go`, and `TestWakeMovesToAnotherServerOfTheLocation`.
+Preserve exact-server versus country exclusivity, deterministic city order, best-effort saved hostname reuse, country mismatch handling, and the failover's limits: only the server's own failures count, a failover stays in the location, and a server set by hand never moves ([ARCHITECTURE.md](ARCHITECTURE.md#server-failover)). Use `TestResolveProxy*`, `TestSelectProxyCandidate*`, `TestFilter*`, the failover tests in `failover_test.go`, and `TestWakeMovesToAnotherServerOfTheLocation`.
 
 ## Change account failover
 
-Policy (statuses, threshold, priority, stickiness) belongs in [internal/accounts/manager.go](../internal/accounts/manager.go); interpretation of Guardian and FxA outcomes belongs in `AccountPool.Record` ([accounts.go](../internal/proxy/accounts.go)). Keep shared failures (network, Guardian 5xx, HTTP 451) from switching accounts, keep the active account sticky, and keep the switch in place (`adoptPass`). Use `TestManager*`, `TestAccountPool*`, and `TestControllerQuotaCheckSwitchesAccountWithoutNewSession`. Update [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md).
+Policy (statuses, threshold, priority, stickiness) belongs in [internal/accounts/manager.go](../internal/accounts/manager.go); interpretation of Guardian and FxA outcomes belongs in `AccountPool.Record` ([accounts.go](../internal/proxy/accounts.go)). Keep shared failures (network, Guardian 5xx, HTTP 451) from switching accounts, keep the active account sticky, and keep the switch in place (`adoptPass`). Use `TestManager*`, `TestAccountPool*`, and `TestControllerQuotaCheckSwitchesAccountWithoutNewSession`. Update [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Change OAuth, sign-in, or Guardian recovery
 
@@ -60,15 +60,15 @@ Real account acceptance needs a live test; local success cannot substitute for i
 
 Trace `RunRenewalLoop` -> `renewWithTimeout` -> `acquireUsablePass` -> `adoptPass`. Include `rebuildSession`, `checkQuota`, and `SwitchAccountNow` when analyzing concurrency.
 
-Keep in-place token adoption as the normal path. Verify old-stream lifetime, new-stream admission, expiry, serialized rebuilds, and reference release when replacement is needed. Start with the controller and renewal test families and `TestAuditSOCKSConnectAndRenewal`. Update [SESSIONS.md](SESSIONS.md) and [AUTHENTICATION.md](AUTHENTICATION.md).
+Keep in-place token adoption as the normal path. Verify old-stream lifetime, new-stream admission, expiry, serialized rebuilds, and reference release when replacement is needed. Start with the controller and renewal test families and `TestAuditSOCKSConnectAndRenewal`. Update [ARCHITECTURE.md](ARCHITECTURE.md) and [AUTHENTICATION.md](AUTHENTICATION.md).
 
 ## Change pooling or failure classification
 
-Inspect `proxySessionPool`, `pooledProxySession`, `sessionFailureTracker.observe`, and `shouldRebuildProxySession`. Keep account selection and upstream-session pooling separate. Preserve sticky client affinity, partial startup, slot retirement/draining, and fresh-token propagation. Use `TestProxySessionPool*`, `TestSessionFailureTrackerRequiresDistinctTargets`, and `TestShouldRebuildProxySession`. Update [SESSIONS.md](SESSIONS.md).
+Inspect `proxySessionPool`, `pooledProxySession`, `sessionFailureTracker.observe`, and `shouldRebuildProxySession`. Keep account selection and upstream-session pooling separate. Preserve sticky client affinity, partial startup, slot retirement/draining, and fresh-token propagation. Use `TestProxySessionPool*`, `TestSessionFailureTrackerRequiresDistinctTargets`, and `TestShouldRebuildProxySession`. Update [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Add or change a transport
 
-Start with `proxySession` and its optional token-update, affinity, and liveness interfaces. Trace constructor selection in `proxy.NewController` and lifecycle cleanup in `proxyEngine.stop`. Preserve CONNECT semantics, validated TLS, bounded opening attempts, bearer redaction, and the distinction between stream and session closure. Run the protocol subtests of `TestAuditSOCKSConnectAndRenewal`. Update [ARCHITECTURE.md](ARCHITECTURE.md), [SESSIONS.md](SESSIONS.md), and the `proxy.transport` setting.
+Start with `proxySession` and its optional token-update, affinity, and liveness interfaces. Trace constructor selection in `proxy.NewController` and lifecycle cleanup in `proxyEngine.stop`. Preserve CONNECT semantics, validated TLS, bounded opening attempts, bearer redaction, and the distinction between stream and session closure. Run the protocol subtests of `TestAuditSOCKSConnectAndRenewal`. Update [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE.md](ARCHITECTURE.md), and the `proxy.transport` setting.
 
 ## Change SOCKS or forwarding
 
@@ -83,7 +83,7 @@ Server code in `internal/service`: `dashboard.go` (routes and `guard`), `dashboa
 - Render server data with `textContent`; keep the Content-Security-Policy free of inline scripts and styles.
 - Keep handlers working while the engine is stopped.
 - Add or extend `internal/service/dashboard_test.go`; check the page in a browser against an isolated data folder.
-- Update [DASHBOARD.md](DASHBOARD.md).
+- Update [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Change the tray, the status screen, or notifications
 
@@ -112,7 +112,7 @@ Sources: `console_ui.go` (screen, keys, backends), `ping.go` (measurement, faste
 - Never print to stderr while the screen is shown; logs go to the file and the screen's log view.
 - Keep every key reachable on the Persian layout (`keyAliases`).
 - Latency must be measured through the tunnel: the servers share an anycast range, and local tunnels accept TCP at once. Keep refused locations unretried and the whole measurement bounded (`pingTotalLimit`).
-- Update [OPERATOR.md](OPERATOR.md) (keys, latency) and [DASHBOARD.md](DASHBOARD.md) (API).
+- Update [OPERATOR.md](OPERATOR.md) (keys, latency) and [CONFIGURATION.md](CONFIGURATION.md) (API).
 
 ## Change DNS resolution
 
@@ -142,7 +142,7 @@ Sources: `internal/update` (download, check, `Apply`, swap, the update folder; `
 - The package layouts, versioned release aliases, `SHA256SUMS.txt.sig`, and `.github/updates.json` remain a contract with already installed clients during the manifest transition. Preserve them until their retirement is explicitly chosen. New clients read `ryvpn-client/updates.json` in `ryvpn-org/update-manifests` (`app/lib/app_info.dart`, `app/lib/update_manifest.dart`), cache complete download metadata, and pass a source to the core. Fixed filenames require a signed version comment in the checksum list, or a matching signed versioned alias for older releases.
 - `mandatory` controls a non-dismissible update notice only; it must not block connections or force an immediate installation. Manifest announcements use `app/lib/core/announcements.dart` and `app/lib/ui/announcement_panel.dart`; preserve date/platform/version filters, revision-based delivery history, and in-app action routing. Messages must remain independent of whether an update is available.
 - Compact manifests select shared metadata from `releases[version]`. The Flutter reader resolves `base_url`, `checksums_file`, `signature_file`, and download filenames into complete URLs before caching or sending a `Source` to the core. Keep per-file HTTPS overrides and Android's separate stable/latest versions intact; the core's API continues to receive the expanded source.
-- Update [OPERATOR.md](OPERATOR.md#app-updates), and [DASHBOARD.md](DASHBOARD.md) for the API.
+- Update [OPERATOR.md](OPERATOR.md#app-updates), and [CONFIGURATION.md](CONFIGURATION.md) for the API.
 
 ## Change status, persistence, or logs
 
@@ -154,11 +154,11 @@ Find the writer and every reader before changing a field: `status.json` is read 
 | --- | --- |
 | Packages, interfaces, lifecycle | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Credential flow, sign-in, timing, API recovery | [AUTHENTICATION.md](AUTHENTICATION.md) |
-| Accounts, failover, config fields | [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md) |
-| Dashboard pages, API, security | [DASHBOARD.md](DASHBOARD.md) |
+| Accounts, failover, config fields | [CONFIGURATION.md](CONFIGURATION.md) |
+| Dashboard pages, API, security | [CONFIGURATION.md](CONFIGURATION.md) |
 | Tray icon, status screen | [OPERATOR.md](OPERATOR.md) |
 | TUN mode, app updates | [OPERATOR.md](OPERATOR.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
-| Locks, admission/draining, transport/pool behavior | [SESSIONS.md](SESSIONS.md) |
+| Locks, admission/draining, transport/pool behavior | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Data-folder files, selection rules, status contract | [CONFIGURATION.md](CONFIGURATION.md) |
 | Running, systemd install, troubleshooting | [OPERATOR.md](OPERATOR.md) |
 | Toolchain or build procedure | [DEVELOPMENT.md](DEVELOPMENT.md) |

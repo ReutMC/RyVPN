@@ -1,6 +1,6 @@
 # Configuration and State Contracts
 
-All settings and state live in the `user-data` folder next to the executable, in the desktop app's data folder when the core sits beside `ryvpn.exe`, or in `-data-dir`. This guide lists every file in it and the selection rules that read them. The full `config.json` field table is in [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md#configuration); dashboard behavior is in [DASHBOARD.md](DASHBOARD.md).
+All settings and state live in the `user-data` folder next to the executable, in the desktop app's data folder when the core sits beside `ryvpn.exe`, or in `-data-dir`. This guide lists every file in it and the selection rules that read them. The full `config.json` field table is in [CONFIGURATION.md](CONFIGURATION.md#configuration); dashboard behavior is in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Entry points
 
@@ -37,9 +37,9 @@ Selection lives in `proxy.ResolveWithStateAndCountry` and `selectProxyCandidate`
 5. Every location is eligible, including those the server list marks `locked` (Firefox shows them only under preconditions): Mozilla's proxy servers accept an ordinary account's pass on all of them (verified 2026-10-23 on all 34 locations, with exits in the expected countries). `proxy.allow_locked` is ignored; a file that still has it loads, and it is not written back.
 6. Without a country, the recommended location (`REC`, the anycast entry) is used when present. `REC` or `recommended` selects it explicitly; other country filters never match it.
 7. A country selects the first matching city in deterministic list order, and one of its servers at random. Without `REC` and with several countries, an explicit choice is required.
-8. A server that fails three times in a row (to connect, or by breaking its sessions), or four times in five minutes, is avoided for 15 minutes and replaced by another server of the same location: another server of its city, else of the location's next city; for `fastest`, the next server of the location the selection works on; for the recommended location, which has one server, another location's server stands in for the time being and is not saved. The new server is saved as the selection, so a restart does not go back to the failed one; while a saved server is avoided, the next first wake selects another. Failures of the network, the account, or its pass do not count, and the country never changes; when every server of the location failed recently, the upstream stays and retries as before ([SESSIONS.md](SESSIONS.md#server-failover)).
+8. A server that fails three times in a row (to connect, or by breaking its sessions), or four times in five minutes, is avoided for 15 minutes and replaced by another server of the same location: another server of its city, else of the location's next city; for `fastest`, the next server of the location the selection works on; for the recommended location, which has one server, another location's server stands in for the time being and is not saved. The new server is saved as the selection, so a restart does not go back to the failed one; while a saved server is avoided, the next first wake selects another. Failures of the network, the account, or its pass do not count, and the country never changes; when every server of the location failed recently, the upstream stays and retries as before ([ARCHITECTURE.md](ARCHITECTURE.md#server-failover)).
 
-Should Mozilla start enforcing the lock, the server of a chosen location refuses the CONNECT (403 or 407) even with a new pass; the connection test then reports `location_refused` ([DASHBOARD.md](DASHBOARD.md#failure-codes)). Hostname persistence does not pin a physical server, network path, public IP, or address family.
+Should Mozilla start enforcing the lock, the server of a chosen location refuses the CONNECT (403 or 407) even with a new pass; the connection test then reports `location_refused` ([CONFIGURATION.md](CONFIGURATION.md#failure-codes)). Hostname persistence does not pin a physical server, network path, public IP, or address family.
 
 ## Files in the data folder
 
@@ -135,7 +135,7 @@ The local proxy runs from the start (as far as the accounts allow), except in th
 
 Any other value is refused by `config.Validate` (`system_proxy.mode "…" is not supported; it must be "set", "clear", or "tun"`), and so by `POST /api/system-proxy` and the settings endpoint.
 
-`tun.quic`, off by default, carries apps' QUIC (UDP to port 443) through the VPN, in the desktop TUN mode (from the next time it starts) and on Android; otherwise it is refused and apps fall back to TCP ([SESSIONS.md](SESSIONS.md#udp-connect-udp)). The file only: no screen offers it.
+`tun.quic`, off by default, carries apps' QUIC (UDP to port 443) through the VPN, in the desktop TUN mode (from the next time it starts) and on Android; otherwise it is refused and apps fall back to TCP ([ARCHITECTURE.md](ARCHITECTURE.md#udp-connect-udp)). The file only: no screen offers it.
 
 `tun.mtu` sets the VPN interface's MTU, 1280 to 9000: the Android VPN and the desktop TUN adapter, from the next time it starts (a TUN service of an older protocol keeps its own). 0, the default, keeps each one's own: 1500 on Android, 9000 on the desktop. The app's connection settings offer it.
 
