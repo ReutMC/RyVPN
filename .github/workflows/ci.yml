@@ -1,5 +1,8 @@
 # Every push and pull request: the Go core's tests and vet, the Flutter
-# app's analysis and tests, and a build of each platform's app.
+# app's analysis and tests, and a build of each platform's app. The
+# launcher icons and the .ico files are rendered from the authored SVG
+# before each build (scripts/make_icons.py), so the repository's copies
+# are only a cache (the icons workflow keeps them in step).
 name: CI
 
 on:
@@ -41,7 +44,9 @@ jobs:
         working-directory: core
         run: |
           go build -trimpath -o "$RUNNER_TEMP/ryvpn-core.exe" ./cmd/ryvpn-core
-          go build -trimpath -o "$RUNNER_TEMP/ryvpn-tun.exe" ./cmd/ryvpn-tun
+          # with_gvisor: the TUN service's stack; without it every TUN
+          # start fails (core/doc/DEVELOPMENT.md).
+          go build -trimpath -tags with_gvisor -o "$RUNNER_TEMP/ryvpn-tun.exe" ./cmd/ryvpn-tun
           ls -la "$RUNNER_TEMP"/*.exe
 
   app:
@@ -60,11 +65,34 @@ jobs:
           flutter analyze
           flutter test
 
-  android:
-    needs: [core, app]
+  icons:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libcairo2
+          python3 -m pip install --quiet --user cairosvg pillow
+          python3 scripts/make_icons.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: icons
+          path: |
+            app/android/app/src/main/res/mipmap-*
+            app/windows/runner/resources/app_icon.ico
+            core/internal/desktop/appicon.ico
+            core/internal/service/web/icon.png
+          if-no-files-found: error
+
+  android:
+    needs: [core, app, icons]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: icons
+          path: .
+          merge-multiple: true
       - uses: actions/setup-go@v7
         with:
           go-version-file: core/go.mod
@@ -101,10 +129,15 @@ jobs:
           ls -la build/app/outputs/flutter-apk/
 
   windows:
-    needs: [core, app]
+    needs: [core, app, icons]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: icons
+          path: .
+          merge-multiple: true
       - uses: actions/setup-go@v7
         with:
           go-version-file: core/go.mod
@@ -123,7 +156,9 @@ jobs:
         working-directory: core
         run: |
           go build -trimpath -o "$env:RUNNER_TEMP\ryvpn-core.exe" ./cmd/ryvpn-core
-          go build -trimpath -o "$env:RUNNER_TEMP\ryvpn-tun.exe" ./cmd/ryvpn-tun
+          # with_gvisor and no console, as the release build (the TUN
+          # service's stack; core/doc/DEVELOPMENT.md).
+          go build -trimpath -tags with_gvisor -ldflags "-H windowsgui" -o "$env:RUNNER_TEMP\ryvpn-tun.exe" ./cmd/ryvpn-tun
       - uses: actions/upload-artifact@v7
         with:
           name: windows-ci
