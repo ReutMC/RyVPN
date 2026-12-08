@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
@@ -85,6 +87,8 @@ class CountryChip extends StatelessWidget {
 /// Windows. Returns the chosen code ("" for the recommended location,
 /// "fastest" for the fastest one), or null when nothing was chosen.
 Future<String?> showCountryPicker(BuildContext context, CoreController core) {
+  // A fresh list with fresh delays: the sheet fills in as it arrives.
+  unawaited(core.loadLocations().then((_){}, onError: (_){}));
   if (MediaQuery.of(context).size.width < 600) {
     return showModalBottomSheet<String>(
       context: context,
@@ -182,60 +186,73 @@ class _CountryListState extends State<_CountryList> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final core = widget.core;
-    final locations = core.locations?.locations ?? const <Location>[];
-    final query = foldForSearch(_query);
-    final visible = [
-      for (final location in locations)
-        if (query.isEmpty ||
-            foldForSearch(location.name).contains(query) ||
-            foldForSearch(location.code).contains(query) ||
-            foldForSearch(countryName(l, location.code)).contains(query))
-          location,
-    ];
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: TextField(
-              onChanged: (value) => setState(() => _query = value),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l.searchCountry,
-                prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
-              ),
-            ),
+    // The list follows the core: the locations load when the menu opens,
+    // and the rows fill in when they arrive.
+    return ListenableBuilder(
+      listenable: core,
+      builder: (context, _) {
+        final locations = core.locations?.locations ?? const <Location>[];
+        final loading = core.locations == null;
+        final query = foldForSearch(_query);
+        final visible = [
+          for (final location in locations)
+            if (query.isEmpty ||
+                foldForSearch(location.name).contains(query) ||
+                foldForSearch(location.code).contains(query) ||
+                foldForSearch(countryName(l, location.code)).contains(query))
+              location,
+        ];
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
-          if (locations.isEmpty && query.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(l.noCountries),
-            )
-          else
-            Flexible(
-              child: ListView(
-                controller: widget.controller,
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                children: [
-                  _row(context, code: '', name: l.automaticCountry, latency: 0),
-                  for (final location in visible)
-                    _row(
-                      context,
-                      code: location.code,
-                      name: location.name,
-                      latency: location.pingMs,
-                    ),
-                ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: TextField(
+                  onChanged: (value) => setState(() => _query = value),
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: l.searchCountry,
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    isDense: true,
+                  ),
+                ),
               ),
-            ),
-        ],
-      ),
+              if (loading)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                )
+              else if (locations.isEmpty && query.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l.noCountries),
+                )
+              else
+                Flexible(
+                  child: ListView(
+                    controller: widget.controller,
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                    children: [
+                      _row(context, code: '', name: l.automaticCountry, latency: 0),
+                      for (final location in visible)
+                        _row(
+                          context,
+                          code: location.code,
+                          name: location.name,
+                          latency: location.pingMs,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
