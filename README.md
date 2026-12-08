@@ -95,6 +95,7 @@ flutter build apk --release
 flutter build windows --release
 cd ../core
 go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
+mkdir -p ../app/build/windows/x64/runner/Release/core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-core.exe ./cmd/ryvpn-core
 go build -trimpath -o ../app/build/windows/x64/runner/Release/core/ryvpn-tun.exe ./cmd/ryvpn-tun
 ```
