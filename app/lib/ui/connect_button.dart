@@ -1,16 +1,22 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'mark.dart';
 import 'theme.dart';
 
 /// What the button shows.
 enum ConnectState { idle, connecting, connected }
 
-/// The big Connect button: a 180 dp circle with a gradient and a soft glow.
-/// Idle, a ring breathes slowly; connecting, an arc turns and ripples grow;
-/// connected, the circle fills and, once, a burst runs out of it.
+/// The big RyVPN Connect button.
+///
+/// This is the V2 Ripple style from the design pack:
+/// - idle: a clean white/dark circular button with a thin border and a
+///   turquoise bolt;
+/// - connecting: three turquoise ripple rings grow outward from the button;
+/// - connected: the circle becomes solid turquoise with a soft glow and a
+///   white bolt.
 class ConnectButton extends StatefulWidget {
   const ConnectButton({
     super.key,
@@ -31,245 +37,283 @@ class ConnectButton extends StatefulWidget {
 
 class _ConnectButtonState extends State<ConnectButton>
     with TickerProviderStateMixin {
+  late final AnimationController _ripples = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+
   late final AnimationController _breath = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2600),
   )..repeat(reverse: true);
 
-  late final AnimationController _spin = AnimationController(
+  late final AnimationController _press = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: const Duration(milliseconds: 140),
+    reverseDuration: const Duration(milliseconds: 170),
+    lowerBound: 0,
+    upperBound: 1,
   );
-
-  late final AnimationController _burst = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 700),
-  );
-
-  ConnectState? _shown;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    if (reduce) {
-      _breath.stop();
-      _spin.stop();
-      _burst.stop();
-    } else {
-      if (!_breath.isAnimating) _breath.repeat(reverse: true);
-      if (widget.state == ConnectState.connecting && !_spin.isAnimating) {
-        _spin.repeat();
+  void initState() {
+    super.initState();
+    _syncAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConnectButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state != widget.state) {
+      _syncAnimations();
+      if (widget.state == ConnectState.connected) {
+        HapticFeedback.lightImpact();
       }
     }
   }
 
-  @override
-  void didUpdateWidget(ConnectButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final reduce = MediaQuery.disableAnimationsOf(context);
+  void _syncAnimations() {
     if (widget.state == ConnectState.connecting) {
-      if (!reduce && !_spin.isAnimating) _spin.repeat();
+      if (!_ripples.isAnimating) _ripples.repeat();
     } else {
-      _spin.stop();
-      _spin.reset();
+      _ripples.stop();
+      _ripples.value = 0;
     }
-    // The burst runs once, when the connection is made.
-    if (widget.state == ConnectState.connected && _shown != ConnectState.connected) {
-      if (!reduce) _burst.forward(from: 0);
-    }
-    _shown = widget.state;
   }
 
   @override
   void dispose() {
+    _ripples.dispose();
     _breath.dispose();
-    _spin.dispose();
-    _burst.dispose();
+    _press.dispose();
     super.dispose();
   }
 
-  void _tap() {
-    if (!widget.enabled) return;
-    HapticFeedback.mediumImpact();
+  void _tapDown(TapDownDetails _) {
+    if (_canTap) _press.forward();
+  }
+
+  void _tapCancel() => _press.reverse();
+
+  void _tapUp(TapUpDetails _) {
+    if (!_canTap) return;
+    _press.reverse();
+    HapticFeedback.selectionClick();
     widget.onPressed?.call();
   }
 
+  bool get _canTap => widget.enabled && widget.onPressed != null;
+
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final brightness = Theme.of(context).brightness;
+    final dark = brightness == Brightness.dark;
+    final surface = RyColors.surface(brightness);
+    final text = RyColors.text(brightness);
+    final muted = RyColors.muted(brightness);
+    final primary = Theme.of(context).colorScheme.primary;
+    final connected = widget.state == ConnectState.connected;
+    final connecting = widget.state == ConnectState.connecting;
+
     return Semantics(
       button: true,
-      enabled: widget.enabled,
+      enabled: _canTap,
       label: switch (widget.state) {
-        ConnectState.connected => 'Disconnect',
-        ConnectState.connecting => 'Connecting',
         ConnectState.idle => 'Connect',
+        ConnectState.connecting => 'Connecting',
+        ConnectState.connected => 'Disconnect',
       },
-      child: GestureDetector(
-        onTap: _tap,
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          width: ConnectButton.diameter + 48,
-          height: ConnectButton.diameter + 48,
-          child: AnimatedBuilder(
-            animation: Listenable.merge([_breath, _spin, _burst]),
-            builder: (context, _) => CustomPaint(
-              painter: _ButtonPainter(
-                state: widget.state,
-                breath: _breath.value,
-                angle: _spin.value * 2 * math.pi,
-                burst: _burst.value,
-                dark: dark,
-                enabled: widget.enabled,
-              ),
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_ripples, _breath, _press]),
+        builder: (context, _) {
+          final pressedScale = 1 - (_press.value * 0.045);
+          final breath = Curves.easeInOut.transform(_breath.value);
+          final connectedGlow = connected ? 0.42 + breath * 0.22 : 0.0;
+          final idleShadow = dark ? 0.08 : 0.12;
+
+          return SizedBox(
+            width: ConnectButton.diameter + 58,
+            height: ConnectButton.diameter + 58,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                if (connecting)
+                  CustomPaint(
+                    size: const Size(
+                      ConnectButton.diameter + 58,
+                      ConnectButton.diameter + 58,
+                    ),
+                    painter: _RipplePainter(
+                      progress: _ripples.value,
+                      color: primary,
+                      baseRadius: ConnectButton.diameter / 2,
+                    ),
+                  ),
+                Transform.scale(
+                  scale: pressedScale,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: _tapDown,
+                    onTapCancel: _tapCancel,
+                    onTapUp: _tapUp,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 360),
+                      curve: Curves.easeOutCubic,
+                      width: ConnectButton.diameter,
+                      height: ConnectButton.diameter,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: connected ? primary : surface,
+                        gradient: connected
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF1DE9D6), Color(0xFF0FB9B1)],
+                              )
+                            : null,
+                        border: Border.all(
+                          color: connected
+                              ? Colors.transparent
+                              : connecting
+                                  ? primary.withValues(alpha: 0.58)
+                                  : muted.withValues(alpha: dark ? 0.28 : 0.22),
+                          width: connecting ? 1.6 : 1.1,
+                        ),
+                        boxShadow: [
+                          if (connected)
+                            BoxShadow(
+                              color: primary.withValues(alpha: connectedGlow),
+                              blurRadius: 42 + breath * 18,
+                              spreadRadius: 1 + breath * 2,
+                              offset: const Offset(0, 16),
+                            )
+                          else
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: idleShadow),
+                              blurRadius: dark ? 26 : 30,
+                              spreadRadius: -18,
+                              offset: const Offset(0, 20),
+                            ),
+                        ],
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (connecting)
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      primary.withValues(alpha: 0.15),
+                                      primary.withValues(alpha: 0.03),
+                                      Colors.transparent,
+                                    ],
+                                    stops: const [0.0, 0.58, 1.0],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (connected)
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    center: const Alignment(-0.32, -0.46),
+                                    radius: 0.82,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.23),
+                                      Colors.white.withValues(alpha: 0.00),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          AnimatedScale(
+                            scale: connecting ? 0.96 + math.sin(_ripples.value * math.pi * 2) * 0.025 : 1,
+                            duration: const Duration(milliseconds: 160),
+                            child: BoltMark(
+                              size: 72,
+                              color: connected ? Colors.white : primary,
+                            ),
+                          ),
+                          if (connecting)
+                            Positioned(
+                              bottom: 38,
+                              child: SizedBox(
+                                width: 34,
+                                height: 3,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: null,
+                                    minHeight: 3,
+                                    backgroundColor: primary.withValues(alpha: 0.13),
+                                    color: primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (!_canTap)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: text.withValues(alpha: 0.035),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-class _ButtonPainter extends CustomPainter {
-  const _ButtonPainter({
-    required this.state,
-    required this.breath,
-    required this.angle,
-    required this.burst,
-    required this.dark,
-    required this.enabled,
+class _RipplePainter extends CustomPainter {
+  const _RipplePainter({
+    required this.progress,
+    required this.color,
+    required this.baseRadius,
   });
 
-  final ConnectState state;
-  final double breath;
-  final double angle;
-  final double burst;
-  final bool dark;
-  final bool enabled;
-
-  static const _center = Color(0xFF19D3E3);
-  static const _edge = Color(0xFF0A8FA3);
+  final double progress;
+  final Color color;
+  final double baseRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = ConnectButton.diameter / 2;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.1
+      ..isAntiAlias = true;
 
-    // The glow behind the circle.
-    final glowStrength = switch (state) {
-      ConnectState.connected => 0.55,
-      ConnectState.connecting => 0.30,
-      ConnectState.idle => 0.12 + 0.10 * breath,
-    };
-    canvas.drawCircle(
-      center,
-      radius + 26,
-      Paint()
-        ..color = RyColors.primary.withValues(
-          alpha: enabled ? glowStrength : glowStrength * 0.4,
-        )
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26),
-    );
-
-    if (state == ConnectState.connecting) {
-      _ripples(canvas, center, radius);
-    }
-
-    // The disc.
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    final disc = Paint()
-      ..shader = RadialGradient(
-        colors: state == ConnectState.idle && !enabled
-            ? [Colors.grey.shade600, Colors.grey.shade800]
-            : const [_center, _edge],
-        stops: const [0.0, 1.0],
-      ).createShader(rect);
-    canvas.drawCircle(center, radius, disc);
-
-    if (state == ConnectState.connected) {
-      // A one-time ring running out of the button.
-      if (burst > 0 && burst < 1) {
-        canvas.drawCircle(
-          center,
-          radius + 6 + 46 * Curves.easeOut.transform(burst),
-          Paint()
-            ..color = RyColors.light.withValues(alpha: 0.5 * (1 - burst))
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
-        );
-      }
-    } else if (state == ConnectState.connecting) {
-      _arc(canvas, center, radius, angle);
-    } else {
-      // Idle: the breathing ring.
-      final t = 0.5 + 0.5 * breath;
-      canvas.drawCircle(
-        center,
-        radius + 7,
-        Paint()
-          ..color = RyColors.light.withValues(alpha: enabled ? 0.18 + 0.22 * t : 0.08)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-      canvas.drawCircle(
-        center,
-        radius + 16,
-        Paint()
-          ..color = RyColors.primary.withValues(alpha: 0.05 + 0.08 * t)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
-    }
-  }
-
-  void _ripples(Canvas canvas, Offset center, double radius) {
-    for (var i = 0; i < 2; i++) {
-      final phase = (angle / (2 * math.pi) + i / 2) % 1.0;
+    for (var i = 0; i < 3; i++) {
+      final phase = (progress + i / 3) % 1.0;
       final eased = Curves.easeOutCubic.transform(phase);
-      canvas.drawCircle(
-        center,
-        radius + 4 + 34 * eased,
-        Paint()
-          ..color = RyColors.light.withValues(alpha: 0.28 * (1 - phase))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
+      final radius = baseRadius + eased * 28;
+      final opacity = (1 - eased).clamp(0.0, 1.0) * 0.52;
+      paint.color = color.withValues(alpha: opacity);
+      canvas.drawCircle(center, radius, paint);
     }
-  }
-
-  void _arc(Canvas canvas, Offset center, double radius, double angle) {
-    final rect = Rect.fromCircle(center: center, radius: radius + 7);
-    canvas.drawArc(
-      rect,
-      angle,
-      math.pi * 1.15,
-      false,
-      Paint()
-        ..color = RyColors.light.withValues(alpha: 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawArc(
-      rect,
-      angle + math.pi,
-      math.pi * 0.35,
-      false,
-      Paint()
-        ..color = RyColors.light.withValues(alpha: 0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
   }
 
   @override
-  bool shouldRepaint(_ButtonPainter old) =>
-      old.state != state ||
-      old.breath != breath ||
-      old.angle != angle ||
-      old.burst != burst ||
-      old.dark != dark ||
-      old.enabled != enabled;
+  bool shouldRepaint(covariant _RipplePainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.color != color ||
+      oldDelegate.baseRadius != baseRadius;
 }
