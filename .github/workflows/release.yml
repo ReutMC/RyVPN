@@ -193,6 +193,27 @@ jobs:
           cache: true
       - name: Inno Setup
         run: choco upgrade innosetup -y --no-progress
+      # The updates' signing key (the secret RYVPN_VPN_SIGNING_KEY, an
+      # Ed25519 seed as base64): the built core and tunnel service check
+      # signatures of what they update, so the key's public half goes into
+      # both, and the service's executable is signed beside it, where the
+      # service finds it (internal/signing, tools/sign). Without the
+      # secret the builds take no self-updates, as before.
+      - name: The updates' signing key
+        env:
+          KEY: ${{ secrets.RYVPN_VPN_SIGNING_KEY }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:KEY)) {
+            Write-Host "no signing key; the builds take no self-updates"
+            "SIGN_X=" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+            exit 0
+          }
+          $env:RYVPN_VPN_SIGNING_KEY = $env:KEY
+          Push-Location core
+          $pub = go run ./tools/sign -public
+          Pop-Location
+          if ($LASTEXITCODE -ne 0) { throw 'reading the signing key failed' }
+          "SIGN_X=-X github.com/ReutMC/RyVPN/core/internal/signing.Key=$pub" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Build the Windows app
         working-directory: app
         run: |
@@ -208,7 +229,7 @@ jobs:
           $env:APP_VERSION = $v
           go generate ./cmd/ryvpn-core ./cmd/ryvpn-tun
           if ($LASTEXITCODE -ne 0) { throw 'go generate failed' }
-          $flags = "-s -w -X github.com/ReutMC/RyVPN/core/internal/version.Current=$v"
+          $flags = "-s -w -X github.com/ReutMC/RyVPN/core/internal/version.Current=$v $env:SIGN_X"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\core" | Out-Null
           go build -trimpath -ldflags $flags -o "$env:RUNNER_TEMP\core\ryvpn-core.exe" ./cmd/ryvpn-core
           if ($LASTEXITCODE -ne 0) { throw 'the core did not build' }
@@ -217,6 +238,15 @@ jobs:
           # without the tag every TUN start fails with "unsupported stack".
           go build -trimpath -tags with_gvisor -ldflags "-H windowsgui $flags" -o "$env:RUNNER_TEMP\core\ryvpn-tun.exe" ./cmd/ryvpn-tun
           if ($LASTEXITCODE -ne 0) { throw 'the tunnel service did not build' }
+          # The service's signature, which it asks of any update: the
+          # installed one replaces itself with the new executable when
+          # the app is installed beside a running service of an older
+          # version, without another administrator prompt.
+          if ($env:SIGN_X) {
+            $env:RYVPN_VPN_SIGNING_KEY = '${{ secrets.RYVPN_VPN_SIGNING_KEY }}'
+            go run ./tools/sign "$env:RUNNER_TEMP\core\ryvpn-tun.exe"
+            if ($LASTEXITCODE -ne 0) { throw 'signing the tunnel service failed' }
+          }
       - name: Wintun
         run: |
           $dir = "$env:RUNNER_TEMP\wintun"
@@ -248,6 +278,9 @@ jobs:
           # profile and runs it there).
           Compress-Archive -Path "$stage\*" -DestinationPath "$env:RUNNER_TEMP\app.zip" -CompressionLevel Optimal -Force
           Copy-Item "$env:RUNNER_TEMP\app.zip" "core\cmd\ryvpn-portable\app.zip" -Force
+          # The app's own update installs this: the same app, as a zip
+          # of the version's name (internal/update).
+          Copy-Item "$env:RUNNER_TEMP\app.zip" "$env:RUNNER_TEMP\out\RyVPN-$v-Windows-x64.zip" -Force
           Push-Location core
           try {
             $env:APP_VERSION = $v
@@ -273,6 +306,11 @@ jobs:
     steps:
       # The two builds only; the icons artifact is a directory tree for
       # the build jobs, and sha256sum below takes files only.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
       - uses: actions/download-artifact@v8
         with:
           name: android
@@ -287,6 +325,20 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           printf '# RyVPN version: %s\n' '${{ needs.version.outputs.version }}' >> SHA256SUMS.txt
           cat SHA256SUMS.txt
+      # The checksums' signature (tools/sign, the secret
+      # RYVPN_VPN_SIGNING_KEY), which the app's own update checks before
+      # it installs a new version of itself. Without the secret there is
+      # no signature, and the app takes no self-updates, as before.
+      - name: Sign the checksums
+        env:
+          KEY: ${{ secrets.RYVPN_VPN_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "no signing key; the app takes no self-updates"
+            exit 0
+          fi
+          export RYVPN_VPN_SIGNING_KEY="$KEY"
+          (cd core && go run ./tools/sign "../release/SHA256SUMS.txt")
       - name: Release notes
         run: |
           v="${{ needs.version.outputs.version }}"

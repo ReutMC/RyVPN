@@ -32,6 +32,9 @@ func Listen([]string) (net.Listener, error) { return nil, errUnsupported }
 // Installed reports whether the service is installed.
 func Installed() (bool, error) { return false, nil }
 
+// Start starts the installed service; there is none here.
+func Start() error { return errUnsupported }
+
 // ClientProcess is the process at the other end of a connection the
 // service accepted.
 func ClientProcess(net.Conn) (uint32, error) { return 0, errUnsupported }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -44,6 +45,7 @@ type tunHost interface {
 // Replaced in tests.
 var (
 	tunDial      = tunapi.Dial
+	tunStart     = tunapi.Start
 	tunInstalled = tunapi.Installed
 	setTun       = egress.SetTun
 	clearTun     = egress.ClearTun
@@ -51,6 +53,14 @@ var (
 	// tunRestartWait bounds the wait for the service to answer again after
 	// it updated itself.
 	tunRestartWait = 30 * time.Second
+)
+
+// tunStartWait bounds the wait for a service the core just started to
+// answer; tunStartPause is the pause between the tries. Tests replace
+// them.
+var (
+	tunStartWait  = 15 * time.Second
+	tunStartPause = 300 * time.Millisecond
 )
 
 // tunReplyTimeout bounds a reply of the service; creating the adapter can
@@ -364,9 +374,7 @@ func (t *tunSync) connect(ctx context.Context) (*tunapi.Conn, tunapi.Message, er
 // dialHello connects and says hello; the reply is the service's hello, or
 // an error naming its protocol range.
 func (t *tunSync) dialHello(ctx context.Context) (*tunapi.Conn, tunapi.Message, error) {
-	dctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	raw, err := tunDial(dctx)
-	cancel()
+	raw, err := t.dialStarted(ctx)
 	if err != nil {
 		switch {
 		case errors.Is(err, tunapi.ErrNotAllowed):
@@ -399,6 +407,38 @@ func (t *tunSync) dialHello(ctx context.Context) (*tunapi.Conn, tunapi.Message, 
 		return nil, tunapi.Message{}, failed(service.TunCodeFailed, "talking to the TUN service: %w", err)
 	}
 	return conn, reply, nil
+}
+
+// dialStarted dials the service, starting a stopped one first: installing
+// it (tunservice.Install) lets the user start it, so the core brings a
+// stopped service back without an administrator's rights, which nothing
+// else does once the service manager gives up restarting it. A service
+// that is not installed is left to the app, which installs it.
+func (t *tunSync) dialStarted(ctx context.Context) (net.Conn, error) {
+	dctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	raw, err := tunDial(dctx)
+	cancel()
+	if err == nil || !errors.Is(err, tunapi.ErrNoService) {
+		return raw, err
+	}
+	if installed, ierr := tunInstalled(); ierr == nil && !installed {
+		return raw, err
+	}
+	if serr := tunStart(); serr != nil {
+		logx.Debug("starting the stopped TUN service is not allowed err=%s", logx.Err(serr))
+		return raw, err
+	}
+	logx.Info("the stopped TUN service was started; waiting for it to answer")
+	deadline := time.Now().Add(tunStartWait)
+	for {
+		time.Sleep(tunStartPause)
+		dctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		raw, err = tunDial(dctx)
+		cancel()
+		if !errors.Is(err, tunapi.ErrNoService) || time.Now().After(deadline) {
+			return raw, err
+		}
+	}
 }
 
 // waitForService waits for an updated service to answer.

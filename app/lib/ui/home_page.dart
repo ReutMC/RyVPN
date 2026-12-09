@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../app_info.dart';
 import '../app_settings.dart';
 import '../core/android_core.dart';
 import '../core/core_api.dart';
@@ -79,7 +80,20 @@ class _HomePageState extends State<HomePage> {
       // Windows: the TUN service, and the mode that routes everything into
       // it. The first time, Windows asks for administrator permission.
       if (status.tunSupported) {
-        if (!(status.tun?.installed ?? false)) {
+        final tun = status.tun;
+        // Installing it again repairs what that fixes: a service that is
+        // registered but does not run, one too old to update itself, or
+        // one of an older version that failed. Windows asks for
+        // administrator permission.
+        final repair =
+            tun != null &&
+            tun.failed &&
+            (tun.code == TunCode.notRunning ||
+                tun.code == TunCode.outdated ||
+                (tun.code == TunCode.failed &&
+                    tun.serviceVersion != '' &&
+                    tun.serviceVersion != appVersion));
+        if (!(tun?.installed ?? false) || repair) {
           if (!await ensureTunService(context, core)) return;
         }
         if ((core.status?.systemProxy ?? '') != 'tun') {
