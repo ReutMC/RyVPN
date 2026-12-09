@@ -1,0 +1,48 @@
+name: Repair noreply contributor attribution
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/repair-noreply-contributor.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore: repair noreply contributor attribution'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Rewrite the single incorrect identity
+        env:
+          TARGET_SHA: f8b825fe5634e8eec2a606aa9cd6bf290d6b371d
+        run: |
+          set -euo pipefail
+          git cat-file -e "${TARGET_SHA}^{commit}"
+          git config user.name "ReutMC"
+          git config user.email "reutmc@users.noreply.github.com"
+
+          git filter-branch -f --env-filter '
+            if [ "$GIT_AUTHOR_EMAIL" = "noreply@users.noreply.github.com" ]; then
+              export GIT_AUTHOR_NAME="ReutMC"
+              export GIT_AUTHOR_EMAIL="reutmc@users.noreply.github.com"
+            fi
+            if [ "$GIT_COMMITTER_EMAIL" = "noreply@users.noreply.github.com" ]; then
+              export GIT_COMMITTER_NAME="ReutMC"
+              export GIT_COMMITTER_EMAIL="reutmc@users.noreply.github.com"
+            fi
+          ' -- --all
+
+          git checkout main
+          git rm .github/workflows/repair-noreply-contributor.yml
+          git commit -m "chore: remove temporary contributor repair workflow"
+          git push --force origin refs/heads/main:refs/heads/main
+          git push --force origin --tags
