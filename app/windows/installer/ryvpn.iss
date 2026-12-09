@@ -90,8 +90,12 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 ; The tunnel service, with its own administrator prompt; declined, the app
-; installs it the first time it connects.
-Filename: "{app}\core\ryvpn-tun.exe"; Parameters: "install"; Flags: waituntilterminated skipifsilent; Check: not TunServiceInstalled
+; installs it the first time it connects. Every install repairs and
+; updates the service too: the old one is stopped, its file is replaced,
+; and the new one started - so a service that does not run, or an older
+; one that cannot update itself, is fixed by installing this, not by
+; reinstalling the service by hand.
+Filename: "{app}\core\ryvpn-tun.exe"; Parameters: "install"; Flags: waituntilterminated skipifsilent
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
@@ -118,12 +122,6 @@ begin
      DirExists(AddBackslash(Result) + 'user-data') then
     Exit;
   Result := ExpandConstant('{localappdata}\Programs\{#AppDir}');
-end;
-
-// TunServiceInstalled tells whether the tunnel service is installed.
-function TunServiceInstalled: Boolean;
-begin
-  Result := RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\RyVPNTun');
 end;
 
 // IsUnder tells whether Dir is Parent or a folder inside it.

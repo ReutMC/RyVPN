@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"context"
+	"errors"
 	"net"
 	"slices"
 	"strings"
@@ -112,23 +113,26 @@ func (s *fakeTunService) dial(context.Context) (net.Conn, error) {
 }
 
 // setup replaces the service, the binding, and the waits; host's log
-// gets "bind index" and "unbind" too.
+// gets "bind index" and "unbind" too. The core cannot start the
+// service unless a test makes it allowed.
 func setup(t *testing.T, installed bool) (*fakeHost, *fakeTunService) {
 	t.Helper()
 	host := &fakeHost{}
 	svc := &fakeTunService{handlers: make(chan func(*tunapi.Conn), 8)}
-	oldDial, oldInstalled, oldSet, oldClear, oldPoll, oldRetry, oldVersion :=
-		tunDial, tunInstalled, setTun, clearTun, tunPoll, tunRetryDelay, version.Current
+	oldDial, oldStart, oldInstalled, oldSet, oldClear, oldPoll, oldRetry, oldVersion, oldStartPause :=
+		tunDial, tunStart, tunInstalled, setTun, clearTun, tunPoll, tunRetryDelay, version.Current, tunStartPause
 	tunDial = svc.dial
+	tunStart = func() error { return errors.New("not allowed") }
 	tunInstalled = func() (bool, error) { return installed, nil }
 	setTun = func(index uint32, luid uint64) { host.note("bind") }
 	clearTun = func() { host.note("unbind") }
 	tunPoll = 10 * time.Millisecond
 	tunRetryDelay = func(string, int) time.Duration { return 20 * time.Millisecond }
+	tunStartPause = 5 * time.Millisecond
 	version.Current = "2.0.0"
 	t.Cleanup(func() {
-		tunDial, tunInstalled, setTun, clearTun, tunPoll, tunRetryDelay, version.Current =
-			oldDial, oldInstalled, oldSet, oldClear, oldPoll, oldRetry, oldVersion
+		tunDial, tunStart, tunInstalled, setTun, clearTun, tunPoll, tunRetryDelay, version.Current, tunStartPause =
+			oldDial, oldStart, oldInstalled, oldSet, oldClear, oldPoll, oldRetry, oldVersion, oldStartPause
 	})
 	return host, svc
 }
@@ -369,6 +373,37 @@ func TestAnInstalledServiceThatDoesNotAnswerIsRetried(t *testing.T) {
 	// It comes up: the next try opens the TUN.
 	svc.handlers <- healthyService(t, "2.0.0", nil)
 	waitState(t, host, service.TunOn, "")
+}
+
+// A stopped service is started by the core itself (installing it let the
+// user start it), and the TUN opens with it; when starting it is not
+// allowed, the TUN says it does not run, for the app to install it again.
+func TestAStoppedServiceIsStartedAndUsed(t *testing.T) {
+	host, svc := setup(t, true)
+	started := make(chan struct{}, 1)
+	tunStart = func() error {
+		started <- struct{}{}
+		svc.handlers <- healthyService(t, "2.0.0", nil)
+		return nil
+	}
+	host.wanted.Store(true)
+	defer runSync(t, host, "")()
+	waitState(t, host, service.TunOn, "")
+	select {
+	case <-started:
+	default:
+		t.Fatal("the stopped service was not started")
+	}
+}
+
+func TestAStoppedServiceThatIsNotAllowedIsNotRunning(t *testing.T) {
+	host, _ := setup(t, true)
+	host.wanted.Store(true)
+	defer runSync(t, host, "")()
+	s := waitState(t, host, service.TunError, service.TunCodeNotRunning)
+	if !strings.Contains(s.Message, "is not running") {
+		t.Fatalf("message %q", s.Message)
+	}
 }
 
 // A TUN that stops by itself (the adapter disabled) unbinds the core at

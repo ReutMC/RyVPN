@@ -29,6 +29,10 @@ var ErrNoService = errors.New("the TUN service is not running")
 // installing it again, as this user, lets them in.
 var ErrNotAllowed = errors.New("the TUN service was installed for another user")
 
+// errNoStart: starting the service on this system needs the
+// administrator, which only installing it again asks for.
+var errNoStart = errors.New("starting the TUN service is not allowed")
+
 // socketPath is SocketPath; tests use their own.
 var socketPath = SocketPath
 
@@ -62,6 +66,11 @@ func Dial(ctx context.Context) (net.Conn, error) {
 	}
 	return c, nil
 }
+
+// Start starts the installed service: on this system that needs the
+// administrator, which only installing the service again asks for, so
+// the core does not try.
+func Start() error { return errNoStart }
 
 // Listen creates the service's socket, which every local user may open:
 // the service answers root and the users with the given user ids, and

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -138,8 +139,8 @@ func addUser(sid string) error {
 }
 
 // Install installs this executable as the service, or replaces the one
-// installed, lets the user with SID user use it, and starts it. It needs
-// administrator rights.
+// installed, lets the user with SID user use it, lets them start it, and
+// starts it. It needs administrator rights.
 func Install(user string) error {
 	self, err := os.Executable()
 	if err != nil {
@@ -206,11 +207,45 @@ func Install(user string) error {
 	if err := addUser(user); err != nil {
 		return err
 	}
+	if err := allowStart(s.Handle, user); err != nil {
+		return err
+	}
 	if err := s.Start(); err != nil {
 		return fmt.Errorf("starting the service: %w", err)
 	}
 	return waitForService(15 * time.Second)
 }
+
+// allowStart gives the user with SID user the right to start the service
+// and ask after it: the service's list of rights (its DACL) keeps all of
+// the system's and the administrators' rights, and grants the user
+// SERVICE_START, SERVICE_QUERY_STATUS, and READ_CONTROL (0x20014). The
+// core starts a stopped service itself, without an administrator's
+// rights, which nothing else does once the service manager gives up
+// restarting it. It needs the administrator rights of the rest of an
+// install, and installing again repairs a list that is older.
+func allowStart(s windows.Handle, user string) error {
+	if _, err := windows.StringToSid(user); err != nil {
+		return fmt.Errorf("bad user SID %q: %w", user, err)
+	}
+	sddl := "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x20014;;;" + user + ")"
+	sd, err := windows.SecurityDescriptorFromString(sddl)
+	if err != nil {
+		return fmt.Errorf("the service's rights (%s) are not understood: %w", sddl, err)
+	}
+	absolute, err := sd.ToAbsolute()
+	if err != nil {
+		return err
+	}
+	r1, _, err := procSetServiceObjectSecurity.Call(
+		uintptr(s), uintptr(windows.DACL_SECURITY_INFORMATION), uintptr(unsafe.Pointer(absolute)))
+	if r1 == 0 {
+		return fmt.Errorf("letting the user start the service: %w", err)
+	}
+	return nil
+}
+
+var procSetServiceObjectSecurity = windows.NewLazySystemDLL("advapi32.dll").NewProc("SetServiceObjectSecurity")
 
 func stopService(s *mgr.Service) error {
 	st, err := s.Query()

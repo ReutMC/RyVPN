@@ -149,6 +149,40 @@ func Installed() (bool, error) {
 	return true, nil
 }
 
+// Start starts the installed service when it is stopped: installing it
+// granted the user SERVICE_START (tunservice.Install), so the core can
+// bring a stopped service back without an administrator's rights, which
+// nothing else does once the service manager gives up restarting it. It
+// reports ErrNoService when the service is not installed; starting one
+// that runs, or is still starting, is nothing.
+func Start() error {
+	m, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return err
+	}
+	defer windows.CloseServiceHandle(m)
+	name, _ := windows.UTF16PtrFromString(ServiceName)
+	s, err := windows.OpenService(m, name, windows.SERVICE_QUERY_STATUS|windows.SERVICE_START)
+	if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
+		return ErrNoService
+	}
+	if err != nil {
+		return err
+	}
+	defer windows.CloseServiceHandle(s)
+	var st windows.SERVICE_STATUS
+	if err := windows.QueryServiceStatus(s, &st); err != nil {
+		return err
+	}
+	if st.CurrentState != windows.SERVICE_STOPPED {
+		return nil
+	}
+	if err := windows.StartService(s, 0, nil); err != nil && !errors.Is(err, windows.ERROR_SERVICE_ALREADY_RUNNING) {
+		return err
+	}
+	return nil
+}
+
 // ClientProcess is the process at the other end of a connection the
 // service accepted.
 func ClientProcess(c net.Conn) (pid uint32, err error) {
