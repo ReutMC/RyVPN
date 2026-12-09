@@ -679,7 +679,10 @@ class CoreStatus {
 
   /// Whether [test] confirms the running proxy works: it passed, since the
   /// proxy started, and no connection to Mozilla failed after it. The phone
-  /// shows "Connecting" until then.
+  /// shows "Connecting" until then. In the computer's TUN mode the tunnel
+  /// must be on too: a test through the engine alone says nothing of the
+  /// computer's traffic, which the TUN carries — while it is starting or
+  /// failed, the connection is not confirmed.
   bool confirmedBy(ConnectionTest? test) {
     final p = proxy;
     final at = test?.at;
@@ -688,6 +691,9 @@ class CoreStatus {
         state.phase != Phase.running ||
         p == null ||
         at == null) {
+      return false;
+    }
+    if (tunMode && !(tun?.on ?? false)) {
       return false;
     }
     if (test?.ok != true || noNetwork || !isCurrentTest(test)) {

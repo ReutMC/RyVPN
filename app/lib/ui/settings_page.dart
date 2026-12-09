@@ -6,6 +6,8 @@ import '../app_info.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/about_page.dart';
+import '../ui/connect_button.dart';
+import '../ui/connect_style_page.dart';
 import '../ui/theme.dart';
 
 /// One simple screen: the theme, the language, signing out, and About.
@@ -45,6 +47,48 @@ class SettingsPage extends StatelessWidget {
                     onTap: () => settings.update(themeMode: ThemeMode.dark),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _SectionTitle(l.connectButton),
+            Card(
+              child: ListenableBuilder(
+                listenable: settings,
+                builder: (context, _) {
+                  final spec = connectStyles[settings.connectStyle - 1];
+                  return ListTile(
+                    leading: const Icon(Icons.bolt_rounded),
+                    title: Text(l.connectButton),
+                    subtitle: Text('${spec.id} · ${spec.name}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ConnectStylePage(settings: settings),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            _SectionTitle(l.connectButton),
+            Card(
+              child: ListenableBuilder(
+                listenable: settings,
+                builder: (context, _) {
+                  final spec = connectStyles[settings.connectStyle - 1];
+                  return ListTile(
+                    leading: const Icon(Icons.bolt_rounded),
+                    title: Text(l.connectButton),
+                    subtitle: Text('${spec.id} · ${spec.name}'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ConnectStylePage(settings: settings),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 20),

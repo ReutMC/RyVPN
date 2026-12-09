@@ -102,5 +102,11 @@
   "connectedHint": "ترافیک شما از {country} عبور می‌کند.",
   "@connectedHint": {
     "placeholders": { "country": { "type": "String" } }
-  }
+  },
+  "connectButton": "دکمه اتصال",
+  "connectStyleTitle": "دکمه اتصال",
+  "connectStyleDemo": "انتخاب شما",
+  "connectStyleChoose": "هر ۳۲ طراحی",
+  "connectStyleChosen": "انتخاب شده",
+  "latencyMeasuring": "در حال اندازه‌گیری…"
 }
