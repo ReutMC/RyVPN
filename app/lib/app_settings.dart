@@ -20,6 +20,10 @@ class AppSettings extends ChangeNotifier {
   /// one, or empty for the recommended one.
   String lastCountry = '';
 
+  /// The Connect button's style of the 32-design set, by its number
+  /// (1 to 32; 1 is the "V2 · Ripple").
+  int connectStyle = 1;
+
   /// The app's languages, in the order the language menu lists them.
   static const supportedLanguages = ['en', 'fa'];
 
@@ -62,6 +66,9 @@ class AppSettings extends ChangeNotifier {
         s.themeMode =
             ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system;
         if (j['last_country'] case final String c) s.lastCountry = c;
+        if (j['connect_style'] case final int n when n >= 1 && n <= 32) {
+          s.connectStyle = n;
+        }
       }
     } on FileSystemException {
       // First run: the defaults.
@@ -75,10 +82,12 @@ class AppSettings extends ChangeNotifier {
     String? language,
     ThemeMode? themeMode,
     String? lastCountry,
+    int? connectStyle,
   }) {
     this.language = language ?? this.language;
     this.themeMode = themeMode ?? this.themeMode;
     this.lastCountry = lastCountry ?? this.lastCountry;
+    this.connectStyle = connectStyle ?? this.connectStyle;
     notifyListeners();
     unawaited(_save());
   }
@@ -93,6 +102,7 @@ class AppSettings extends ChangeNotifier {
           'language': language,
           'theme': themeMode.name,
           'last_country': lastCountry,
+          'connect_style': connectStyle,
         }),
       );
     } on FileSystemException {

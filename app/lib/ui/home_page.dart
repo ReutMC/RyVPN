@@ -192,6 +192,8 @@ class _HomePageState extends State<HomePage> {
               enabled: status != null &&
                   !core.switchingProxy &&
                   !(status.tunSupported && core.installingTun),
+              style: widget.settings.connectStyle,
+              labels: ConnectLabels.of(l),
               onPressed: _toggle,
             ),
             const SizedBox(height: 20),

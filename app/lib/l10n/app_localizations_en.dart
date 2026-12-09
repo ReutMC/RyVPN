@@ -88,6 +88,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latencyUnknown => '—';
 
   @override
+  String get latencyMeasuring => 'Measuring…';
+
+  @override
   String get signOut => 'Sign out';
 
   @override
@@ -110,6 +113,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get connectButton => 'Connect button';
+
+  @override
+  String get connectStyleTitle => 'The Connect button';
+
+  @override
+  String get connectStyleDemo => 'The chosen one';
+
+  @override
+  String get connectStyleChoose => 'All 32 designs';
+
+  @override
+  String get connectStyleChosen => 'Chosen';
 
   @override
   String get language => 'Language';

@@ -74,6 +74,9 @@ func Unpack(bundle []byte, dir, version string) error {
 		os.RemoveAll(tmp)
 		return fmt.Errorf("moving the new app in: %w", err)
 	}
+	// The app's files changed under the same paths: the Windows shell is
+	// told, so its icon cache does not keep the old icon (shell_windows.go).
+	notifyUnpacked()
 	return nil
 }
 

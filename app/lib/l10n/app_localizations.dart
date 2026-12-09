@@ -248,6 +248,12 @@ abstract class AppLocalizations {
   /// **'—'**
   String get latencyUnknown;
 
+  /// No description provided for @latencyMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring…'**
+  String get latencyMeasuring;
+
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:
@@ -295,6 +301,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get themeDark;
+
+  /// No description provided for @connectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect button'**
+  String get connectButton;
+
+  /// No description provided for @connectStyleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Connect button'**
+  String get connectStyleTitle;
+
+  /// No description provided for @connectStyleDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen one'**
+  String get connectStyleDemo;
+
+  /// No description provided for @connectStyleChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'All 32 designs'**
+  String get connectStyleChoose;
+
+  /// No description provided for @connectStyleChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen'**
+  String get connectStyleChosen;
 
   /// No description provided for @language.
   ///

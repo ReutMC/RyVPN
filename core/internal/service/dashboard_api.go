@@ -759,13 +759,17 @@ var (
 )
 
 // runConnectionTest tests engine and records the result and, from it, the
-// public IP.
+// public IP. In the TUN mode, while the TUN runs, the test goes through
+// the tunnel, the way the computer's apps' connections go (tuntest.go);
+// the session retries below are the engine's own way's, so they do not
+// run for one through the TUN.
 func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Controller, why string) proxy.ConnectionTestResult {
-	result := proxy.RunConnectionTest(controller, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
+	opener, throughTun := d.testOpenerFor(controller, why)
+	result := proxy.RunConnectionTest(opener, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
 	// The session under the test was replaced while it ran (a reconnect on
 	// a new network, a renewal): that says nothing about the connection, so
 	// the test runs again at once on the session in place now.
-	if !result.OK && proxy.SessionReplaced(result.Error) {
+	if !result.OK && !throughTun && proxy.SessionReplaced(result.Error) {
 		if again := engine.reserve(); again != nil {
 			result = proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout)
 			engine.releaseFunc()()
@@ -782,7 +786,7 @@ func (d *Daemon) runConnectionTest(engine *proxyEngine, controller *proxy.Contro
 			return proxy.ConnectionTestResult{}, false
 		}
 		defer engine.releaseFunc()()
-		return proxy.RunConnectionTest(again, proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout), true
+		return proxy.RunConnectionTest(d.tunTestOpenerOr(again, why), proxy.ConnectionTestURL, exitCheckTimeout, proxy.ConnectionTestTimeout), true
 	})
 	if !result.OK {
 		result.ErrorCode = checkedFailure(result.ErrorCode)

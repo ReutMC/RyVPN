@@ -73,8 +73,21 @@ class LocationList {
       ],
       pingedAt = _time(j['pinged_at']);
 
+  /// A list that changed as a live measurement filled it in.
+  LocationList.updated(this.locations, this.pingedAt);
+
   final List<Location> locations;
   final DateTime? pingedAt;
+
+  /// The list with [location]'s fresh figure: a copy, or this when the
+  /// code is not in it.
+  LocationList withPing(Location location) {
+    final i = locations.indexWhere((l) => l.code == location.code);
+    if (i < 0 || locations[i].pingMs == location.pingMs) return this;
+    final next = [...locations];
+    next[i] = location;
+    return LocationList.updated(next, pingedAt);
+  }
 }
 
 /// One record of a streamed real-delay test (`POST /api/locations/ping`

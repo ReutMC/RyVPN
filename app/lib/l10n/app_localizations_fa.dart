@@ -88,6 +88,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get latencyUnknown => '—';
 
   @override
+  String get latencyMeasuring => 'در حال اندازه‌گیری…';
+
+  @override
   String get signOut => 'خروج از حساب';
 
   @override
@@ -110,6 +113,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get themeDark => 'تیره';
+
+  @override
+  String get connectButton => 'دکمه اتصال';
+
+  @override
+  String get connectStyleTitle => 'دکمه اتصال';
+
+  @override
+  String get connectStyleDemo => 'انتخاب شما';
+
+  @override
+  String get connectStyleChoose => 'هر ۳۲ طراحی';
+
+  @override
+  String get connectStyleChosen => 'انتخاب شده';
 
   @override
   String get language => 'زبان';

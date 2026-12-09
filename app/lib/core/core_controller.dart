@@ -208,6 +208,54 @@ class CoreController extends ChangeNotifier {
     }
   }
 
+  /// A live measurement of every country's real delay runs: one starts
+  /// only while none does, and each answer updates [locations] (the
+  /// picker's rows and the home chip fill in as they arrive). It can take
+  /// two minutes; closing the app or losing the core ends it. Errors keep
+  /// the last figures: the stream says why, and nobody is waiting on it.
+  Future<void> pingLocations() async {
+    if (pingingLocations || _disposed) return;
+    pingingLocations = true;
+    notifyListeners();
+    StreamSubscription<PingEvent>? sub;
+    try {
+      final api = _require();
+      // A fresh list too: the countries themselves may have changed.
+      await loadLocations();
+      sub = api.pingLocationsLive(const [], fresh: true).listen(
+        (event) {
+          switch (event.type) {
+            case 'location':
+              final current = locations;
+              final fresh = event.location;
+              if (current != null && fresh != null) {
+                locations = current.withPing(fresh);
+                notifyListeners();
+              }
+            case 'result':
+              if (event.result != null) {
+                locations = event.result;
+                notifyListeners();
+              }
+          }
+        },
+        onError: (Object _) {},
+      );
+      await sub.asFuture<void>();
+    } on CoreUnavailable catch (e) {
+      _lost(e);
+    } on Exception {
+      // The measurement ended early: the figures stay as they are.
+    } finally {
+      unawaited(sub?.cancel());
+      pingingLocations = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  /// A live measurement of the countries' delays runs ([pingLocations]).
+  bool pingingLocations = false;
+
   /// Sets the system proxy mode: set (Windows uses the VPN) or clear.
   Future<void> setSystemProxy(String mode) => _act(() async {
     switchingProxy = true;

@@ -84,11 +84,17 @@ class CountryChip extends StatelessWidget {
 
 /// The country menu: Automatic, then every country with its flag, name,
 /// and delay, and a search field. A bottom sheet on a phone, a dialog on
-/// Windows. Returns the chosen code ("" for the recommended location,
-/// "fastest" for the fastest one), or null when nothing was chosen.
+/// Windows. Opening it starts a live measurement of every country's
+/// delay, so the rows' figures are fresh and fill in as they arrive.
+/// Returns the chosen code ("" for the recommended location, "fastest"
+/// for the fastest one), or null when nothing was chosen.
 Future<String?> showCountryPicker(BuildContext context, CoreController core) {
-  // A fresh list with fresh delays: the sheet fills in as it arrives.
-  unawaited(core.loadLocations().then((_){}, onError: (_){}));
+  // A fresh list and a live measurement of the delays: the sheet fills
+  // in as the answers arrive.
+  unawaited(
+    core.loadLocations().then((_){}, onError: (_){}),
+  );
+  unawaited(core.pingLocations().then((_){}, onError: (_){}));
   if (MediaQuery.of(context).size.width < 600) {
     return showModalBottomSheet<String>(
       context: context,
@@ -245,6 +251,8 @@ class _CountryListState extends State<_CountryList> {
                           code: location.code,
                           name: location.name,
                           latency: location.pingMs,
+                          measuring: core.pingingLocations &&
+                              location.pingMs == 0,
                         ),
                     ],
                   ),
@@ -261,8 +269,8 @@ class _CountryListState extends State<_CountryList> {
     required String code,
     required String name,
     required int latency,
+    bool measuring = false,
   }) {
-    final l = AppLocalizations.of(context);
     final selected = widget.core.status?.selection == code;
     return ListTile(
       selected: selected,
@@ -270,10 +278,17 @@ class _CountryListState extends State<_CountryList> {
           ? const Icon(Icons.public_rounded, color: RyColors.primary)
           : FlagIcon(code: code, size: 28),
       title: Text(name),
-      subtitle: latency > 0 ? Text(l.latencyMs(latency)) : null,
-      trailing: selected
-          ? const Icon(Icons.check_rounded, color: RyColors.primary)
-          : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (code.isNotEmpty)
+            _LatencyBadge(ms: latency, measuring: measuring),
+          if (selected) ...[
+            const SizedBox(width: 4),
+            const Icon(Icons.check_rounded, color: RyColors.primary),
+          ],
+        ],
+      ),
       onTap: () {
         Navigator.of(context).pop(code);
       },
@@ -345,6 +360,65 @@ class FlagIcon extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => fallback,
             ),
+    );
+  }
+}
+
+
+/// The measured delay of a country, beside its name: green when it is
+/// quick, amber when it is bearable, quiet grey when it is slow or did not
+/// answer; a small turn while it is being measured.
+class _LatencyBadge extends StatelessWidget {
+  const _LatencyBadge({required this.ms, this.measuring = false});
+
+  final int ms;
+  final bool measuring;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    if (measuring) {
+      return Semantics(
+        label: l.latencyMeasuring,
+        child: const SizedBox(
+          width: 16,
+          height: 16,
+          child: Padding(
+            padding: EdgeInsets.all(2),
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    final bright = Theme.of(context).brightness;
+    final (color, on) = switch (ms) {
+      > 0 && < 120 => (const Color(0xFF22A06B), Colors.white),
+      > 0 && < 250 => (const Color(0xFFE8A13A), Colors.white),
+      > 0 => (
+        RyColors.muted(bright).withValues(alpha: 0.3),
+        RyColors.muted(bright),
+      ),
+      _ => (
+        RyColors.muted(bright).withValues(alpha: 0.2),
+        RyColors.muted(bright),
+      ),
+    };
+    final text = ms > 0 ? l.latencyMs(ms) : l.latencyUnknown;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: on,
+          fontWeight: FontWeight.w700,
+          fontSize: 11,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
     );
   }
 }
