@@ -2,7 +2,7 @@ name: ryvpn
 description: "A minimal, unofficial client for Mozilla's Firefox VPN."
 publish_to: 'none'
 
-version: 1.2.1+5
+version: 1.3.0+6
 
 environment:
   sdk: ^3.13.5

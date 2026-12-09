@@ -118,16 +118,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectButton => 'دکمه اتصال';
 
   @override
-  String get connectStyleTitle => 'دکمه اتصال';
+  String get connectButtonStyle => 'سبک دکمه اتصال';
 
   @override
-  String get connectStyleDemo => 'انتخاب شما';
+  String connectButtonStyleSubtitle(String style) {
+    return '$style';
+  }
 
   @override
-  String get connectStyleChoose => 'هر ۳۲ طراحی';
+  String get chooseConnectButtonStyle => 'انتخاب سبک دکمه اتصال';
 
   @override
-  String get connectStyleChosen => 'انتخاب شده';
+  String get connectButtonPreviewOff => 'قطع';
+
+  @override
+  String get connectButtonPreviewConnecting => 'در حال اتصال…';
+
+  @override
+  String get connectButtonPreviewOn => 'متصل';
 
   @override
   String get language => 'زبان';

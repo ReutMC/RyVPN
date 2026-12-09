@@ -6,8 +6,8 @@ import '../app_info.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/about_page.dart';
-import '../ui/connect_button.dart';
-import '../ui/connect_style_page.dart';
+import '../ui/connect_button/connect_button_picker_page.dart';
+import '../ui/connect_button/ry_connect_button.dart';
 import '../ui/theme.dart';
 
 /// One simple screen: the theme, the language, signing out, and About.
@@ -54,41 +54,24 @@ class SettingsPage extends StatelessWidget {
             Card(
               child: ListenableBuilder(
                 listenable: settings,
-                builder: (context, _) {
-                  final spec = connectStyles[settings.connectStyle - 1];
-                  return ListTile(
-                    leading: const Icon(Icons.bolt_rounded),
-                    title: Text(l.connectButton),
-                    subtitle: Text('${spec.id} · ${spec.name}'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ConnectStylePage(settings: settings),
+                builder: (context, _) => ListTile(
+                  leading: const Icon(Icons.radio_button_checked_rounded),
+                  title: Text(l.connectButtonStyle),
+                  subtitle: Text(
+                    l.connectButtonStyleSubtitle(
+                      settings.connectButtonStyle.label(
+                        fa: Localizations.localeOf(context).languageCode == 'fa',
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-            _SectionTitle(l.connectButton),
-            Card(
-              child: ListenableBuilder(
-                listenable: settings,
-                builder: (context, _) {
-                  final spec = connectStyles[settings.connectStyle - 1];
-                  return ListTile(
-                    leading: const Icon(Icons.bolt_rounded),
-                    title: Text(l.connectButton),
-                    subtitle: Text('${spec.id} · ${spec.name}'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ConnectStylePage(settings: settings),
-                      ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          ConnectButtonPickerPage(settings: settings),
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),

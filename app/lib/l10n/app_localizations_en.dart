@@ -118,16 +118,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectButton => 'Connect button';
 
   @override
-  String get connectStyleTitle => 'The Connect button';
+  String get connectButtonStyle => 'Connect Button Style';
 
   @override
-  String get connectStyleDemo => 'The chosen one';
+  String connectButtonStyleSubtitle(String style) {
+    return '$style';
+  }
 
   @override
-  String get connectStyleChoose => 'All 32 designs';
+  String get chooseConnectButtonStyle => 'Choose Connect Button Style';
 
   @override
-  String get connectStyleChosen => 'Chosen';
+  String get connectButtonPreviewOff => 'Disconnected';
+
+  @override
+  String get connectButtonPreviewConnecting => 'Connecting…';
+
+  @override
+  String get connectButtonPreviewOn => 'Connected';
 
   @override
   String get language => 'Language';

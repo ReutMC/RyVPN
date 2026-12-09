@@ -4,13 +4,15 @@ import 'package:ryvpn/app.dart';
 import 'package:ryvpn/app_settings.dart';
 import 'package:ryvpn/core/core_api.dart';
 import 'package:ryvpn/core/core_controller.dart';
-import 'package:ryvpn/ui/connect_button.dart';
+import 'package:ryvpn/ui/connect_button/ry_connect_button.dart';
 import 'package:ryvpn/ui/login_page.dart';
 import 'package:ryvpn/ui/mark.dart';
 
 CoreController _unreachableCore() => CoreController(
   () async => throw const CoreUnavailable(CoreProblem.starting),
 )..start();
+
+void _noop() {}
 
 void main() {
   testWidgets('the login screen shows only the browser sign-in', (
@@ -22,7 +24,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(LoginPage), findsOneWidget);
-    expect(find.byType(ConnectButton), findsNothing);
+    expect(find.byType(RyConnectButton), findsNothing);
     // No form: the only way in is the browser page.
     expect(find.byType(TextField), findsNothing);
     expect(find.text('Sign in with Firefox Account'), findsOneWidget);
@@ -47,7 +49,11 @@ void main() {
         home: const Scaffold(
           body: Column(
             children: [
-              ConnectButton(state: ConnectState.idle, onPressed: null),
+              RyConnectButton(
+                style: RyConnectButtonStyle.ripple,
+                state: RyConnectState.off,
+                onTap: _noop,
+              ),
               BoltTile(size: 48),
             ],
           ),
@@ -56,7 +62,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(ConnectButton), findsOneWidget);
+    expect(find.byType(RyConnectButton), findsOneWidget);
     expect(find.byType(BoltTile), findsOneWidget);
 
     core.stopPolling();
@@ -64,16 +70,22 @@ void main() {
   });
 
   testWidgets('the button draws in every state', (tester) async {
-    for (final state in ConnectState.values) {
+    for (final state in RyConnectState.values) {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Center(child: ConnectButton(state: state, onPressed: () {})),
+            body: Center(
+              child: RyConnectButton(
+                style: RyConnectButtonStyle.ripple,
+                state: state,
+                onTap: _noop,
+              ),
+            ),
           ),
         ),
       );
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ConnectButton), findsOneWidget);
+      expect(find.byType(RyConnectButton), findsOneWidget);
     }
   });
 

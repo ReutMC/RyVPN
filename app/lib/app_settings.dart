@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'ui/connect_button/ry_connect_button.dart';
+
 /// The app's own preferences (language, theme, the last country), kept in
 /// `app-settings.json` in the data folder beside the core's files. The VPN
 /// settings belong to the core.
@@ -20,9 +22,9 @@ class AppSettings extends ChangeNotifier {
   /// one, or empty for the recommended one.
   String lastCountry = '';
 
-  /// The Connect button's style of the 32-design set, by its number
-  /// (1 to 32; 1 is the "V2 · Ripple").
-  int connectStyle = 1;
+  /// The Connect button's style of the 32-design set (`ripple`, the
+  /// "V2 Ripple", is the app's own and the default).
+  RyConnectButtonStyle connectButtonStyle = RyConnectButtonStyle.ripple;
 
   /// The app's languages, in the order the language menu lists them.
   static const supportedLanguages = ['en', 'fa'];
@@ -66,8 +68,15 @@ class AppSettings extends ChangeNotifier {
         s.themeMode =
             ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system;
         if (j['last_country'] case final String c) s.lastCountry = c;
-        if (j['connect_style'] case final int n when n >= 1 && n <= 32) {
-          s.connectStyle = n;
+        // The style's name ("ripple", "ringArc", …), falling back to the
+        // ripple; before the names, the style was its number, 1 to 32,
+        // which maps onto the set's order.
+        if (j['connect_button_style'] case final String n) {
+          s.connectButtonStyle = RyConnectButtonStyleX.fromStorage(n);
+        }
+        if (j['connect_style'] case final int n
+            when n >= 1 && n <= RyConnectButtonStyle.values.length) {
+          s.connectButtonStyle = RyConnectButtonStyle.values[n - 1];
         }
       }
     } on FileSystemException {
@@ -82,12 +91,12 @@ class AppSettings extends ChangeNotifier {
     String? language,
     ThemeMode? themeMode,
     String? lastCountry,
-    int? connectStyle,
+    RyConnectButtonStyle? connectButtonStyle,
   }) {
     this.language = language ?? this.language;
     this.themeMode = themeMode ?? this.themeMode;
     this.lastCountry = lastCountry ?? this.lastCountry;
-    this.connectStyle = connectStyle ?? this.connectStyle;
+    this.connectButtonStyle = connectButtonStyle ?? this.connectButtonStyle;
     notifyListeners();
     unawaited(_save());
   }
@@ -102,7 +111,7 @@ class AppSettings extends ChangeNotifier {
           'language': language,
           'theme': themeMode.name,
           'last_country': lastCountry,
-          'connect_style': connectStyle,
+          'connect_button_style': connectButtonStyle.storageValue,
         }),
       );
     } on FileSystemException {
