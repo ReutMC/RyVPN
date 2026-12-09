@@ -104,9 +104,14 @@
     "placeholders": { "country": { "type": "String" } }
   },
   "connectButton": "دکمه اتصال",
-  "connectStyleTitle": "دکمه اتصال",
-  "connectStyleDemo": "انتخاب شما",
-  "connectStyleChoose": "هر ۳۲ طراحی",
-  "connectStyleChosen": "انتخاب شده",
+  "connectButtonStyle": "سبک دکمه اتصال",
+  "connectButtonStyleSubtitle": "{style}",
+  "@connectButtonStyleSubtitle": {
+    "placeholders": { "style": { "type": "String" } }
+  },
+  "chooseConnectButtonStyle": "انتخاب سبک دکمه اتصال",
+  "connectButtonPreviewOff": "قطع",
+  "connectButtonPreviewConnecting": "در حال اتصال…",
+  "connectButtonPreviewOn": "متصل",
   "latencyMeasuring": "در حال اندازه‌گیری…"
 }

@@ -10,7 +10,7 @@ import '../core/core_api.dart';
 import '../core/core_controller.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
-import '../ui/connect_button.dart';
+import '../ui/connect_button/ry_connect_button.dart';
 import '../ui/country_picker.dart';
 import '../ui/settings_page.dart';
 import '../ui/tunnel.dart';
@@ -197,18 +197,28 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 32),
-            ConnectButton(
-              state: connected
-                  ? ConnectState.connected
-                  : connecting
-                  ? ConnectState.connecting
-                  : ConnectState.idle,
-              enabled: status != null &&
-                  !core.switchingProxy &&
-                  !(status.tunSupported && core.installingTun),
-              style: widget.settings.connectStyle,
-              labels: ConnectLabels.of(l),
-              onPressed: _toggle,
+            // The Connect button, in the style the user picked: the
+            // design paints at its natural size and the box scales it
+            // into the space, so every shape of the set fits.
+            SizedBox(
+              width: 270,
+              height: 270,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: RyConnectButton(
+                  style: widget.settings.connectButtonStyle,
+                  state: connected
+                      ? RyConnectState.on
+                      : connecting
+                      ? RyConnectState.connecting
+                      : RyConnectState.off,
+                  labels: RyConnectLabels.of(l),
+                  enabled: status != null &&
+                      !core.switchingProxy &&
+                      !(status.tunSupported && core.installingTun),
+                  onTap: _toggle,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             SizedBox(

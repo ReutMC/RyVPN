@@ -308,29 +308,41 @@ abstract class AppLocalizations {
   /// **'Connect button'**
   String get connectButton;
 
-  /// No description provided for @connectStyleTitle.
+  /// No description provided for @connectButtonStyle.
   ///
   /// In en, this message translates to:
-  /// **'The Connect button'**
-  String get connectStyleTitle;
+  /// **'Connect Button Style'**
+  String get connectButtonStyle;
 
-  /// No description provided for @connectStyleDemo.
+  /// No description provided for @connectButtonStyleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The chosen one'**
-  String get connectStyleDemo;
+  /// **'{style}'**
+  String connectButtonStyleSubtitle(String style);
 
-  /// No description provided for @connectStyleChoose.
+  /// No description provided for @chooseConnectButtonStyle.
   ///
   /// In en, this message translates to:
-  /// **'All 32 designs'**
-  String get connectStyleChoose;
+  /// **'Choose Connect Button Style'**
+  String get chooseConnectButtonStyle;
 
-  /// No description provided for @connectStyleChosen.
+  /// No description provided for @connectButtonPreviewOff.
   ///
   /// In en, this message translates to:
-  /// **'Chosen'**
-  String get connectStyleChosen;
+  /// **'Disconnected'**
+  String get connectButtonPreviewOff;
+
+  /// No description provided for @connectButtonPreviewConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get connectButtonPreviewConnecting;
+
+  /// No description provided for @connectButtonPreviewOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectButtonPreviewOn;
 
   /// No description provided for @language.
   ///
